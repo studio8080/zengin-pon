@@ -187,18 +187,22 @@
    *   総合口座(記号 1xxx0): 店番 = 記号の2〜3桁目 + '8', 預金種目=普通, 口座番号 = 番号の末尾1を除いた7桁
    *   振替口座(記号 0xxxx): 店番 = 記号の2〜3桁目 + '9', 預金種目=当座, 口座番号 = 番号を7桁0埋め
    */
+  // Accept the documented separators, but never silently discard other characters.
+  function compactYuchoField(value) {
+    return halfDigits(value).replace(/[\s\-－‐−―—–]/g, '');
+  }
+
   function yuchoToZengin(kigo, bango) {
-    const k = digits(kigo), b = digits(bango);
-    if (k.length !== 5) throw new Error(`ゆうちょ記号は5桁です: ${kigo}`);
+    const k = compactYuchoField(kigo), b = compactYuchoField(bango);
+    if (!/^[01][0-9]{4}$/.test(k)) throw new Error('ゆうちょ記号は0か1で始まる5桁で入力してください。');
+    if (!b) throw new Error('ゆうちょ番号を入力してください。');
     const mid = k.slice(1, 3);
     if (k[0] === '1') {
-      const acct = (b.length === 8 && b.endsWith('1')) ? b.slice(0, 7) : b.padStart(7, '0').slice(-7);
-      return { bankCode: '9900', branchCode: mid + '8', depositType: '1', accountNo: acct };
+      if (!/^[0-9]{1,7}1$/.test(b)) throw new Error('記号が1で始まる口座は、末尾が1の通帳番号（2〜8桁）を入力してください。');
+      return { bankCode: '9900', branchCode: mid + '8', depositType: '1', accountNo: b.slice(0, -1).padStart(7, '0') };
     }
-    if (k[0] === '0') {
-      return { bankCode: '9900', branchCode: mid + '9', depositType: '2', accountNo: b.padStart(7, '0').slice(-7) };
-    }
-    throw new Error(`ゆうちょ記号の形式が不明です: ${kigo}`);
+    if (!/^[0-9]{1,7}$/.test(b)) throw new Error('振替口座の番号は7桁以内の数字で入力してください。');
+    return { bankCode: '9900', branchCode: mid + '9', depositType: '2', accountNo: b.padStart(7, '0') };
   }
 
   // ------------------------------------------------------------
@@ -381,9 +385,9 @@
       ediFlag: /^y$/i.test(String(raw.ediFlag || '').trim()) ? 'Y' : '',
     };
     // ゆうちょ 記号・番号 が指定されていればそちらを優先
-    const kigo = digits(raw.yuchoKigo), bango = digits(raw.yuchoBango);
-    if (kigo && bango) {
-      try { Object.assign(r, yuchoToZengin(kigo, bango)); } catch (e) { r._yuchoError = e.message; }
+    // 片方だけの列（汎用の「番号」など）は、通帳の入力として扱わない。
+    if (halfDigits(raw.yuchoKigo).trim() && halfDigits(raw.yuchoBango).trim()) {
+      try { Object.assign(r, yuchoToZengin(raw.yuchoKigo, raw.yuchoBango)); } catch (e) { r._yuchoError = e.message; }
     }
     return r;
   }
