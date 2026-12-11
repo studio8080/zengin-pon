@@ -15,7 +15,7 @@
   const state = {
     step: 1, sheets: {}, sheetNames: [], sheetName: '', raw: [], table: [], headerIdx: 0, forcedHeaderIdx: null,
     mapping: {}, info: {}, notes: [], rows: [], fileName: '', excluded: new Set(), fileLoaded: false,
-    pro: false, proExpiry: '', sessionMaps: {},
+    pro: false, proExpiry: '', sessionMaps: {}, previewReady: false,
   };
   let lastBytes = null, lastName = '', lastMeta = null;
 
@@ -83,7 +83,7 @@
     else box.innerHTML = `<span class="tag">Free</span> 1回 ${FREE_LIMIT} 件まで。Proにすると件数無制限になり、列の割り当てを次回から自動復元します。`;
     $('proDeactivate').hidden = !st.key;
     $('proRefresh').hidden = !(st.key && (window.ZENGIN_CONFIG || {}).LICENSE_API);
-    if (state.step === 4) renderPreview();
+    if (state.step === 4 && state.previewReady) renderPreview();
     if (state.step === 2 && state.fileLoaded) renderMapping();
   }
   function openPro(key) {
@@ -203,7 +203,10 @@
     document.querySelectorAll('.stepper .bar').forEach((el, i) => el.classList.toggle('is-done', i + 1 < n));
     if (n === 3) updateHeaderPreviews();
     if (n === 4) rebuildRows();
-    $('tool').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const title = $('panel' + n).querySelector('h2');
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+    $('tool').scrollIntoView({ block: 'start' });
   }
   document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => goStep(Number(b.dataset.go))));
   document.querySelectorAll('.stepper .step').forEach((b) => b.addEventListener('click', () => { if (b.classList.contains('is-done')) goStep(Number(b.dataset.step)); }));
@@ -215,15 +218,17 @@
   ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
   drop.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
-  // キーボードだけでもファイルを選べるようにする（Enter / Space でファイル選択を開く）
-  drop.addEventListener('keydown', (e) => {
-    if (e.target !== drop) return;
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); }
-  });
+  $('filePick').addEventListener('click', () => $('file').click());
 
   // はじめての人向け: サンプルデータをその場で読み込む（ダウンロードして選び直す手間をなくす）
-  document.querySelectorAll('[data-sample]').forEach((b) => b.addEventListener('click', async () => {
+  const sampleButtons = document.querySelectorAll('[data-sample]');
+  sampleButtons.forEach((b) => b.addEventListener('click', async () => {
     const info = $('fileInfo');
+    sampleButtons.forEach((button) => { button.disabled = true; });
+    goStep(1);
+    info.hidden = false;
+    info.className = 'fileinfo';
+    info.textContent = 'サンプルを読み込み中…';
     try {
       const kind = b.dataset.kind;
       if (kind) { document.querySelectorAll('input[name="kindRadio"]').forEach((r) => { r.checked = r.value === kind; }); saveSettings(); }
@@ -235,6 +240,7 @@
       await handleBuffer(b.dataset.sample.split('/').pop(), buf, buf.byteLength);
       info.textContent += '（架空のサンプルデータです）';
     } catch (e) { info.hidden = false; info.className = 'fileinfo err'; info.textContent = e.message; }
+    finally { sampleButtons.forEach((button) => { button.disabled = false; }); }
   }));
   $('file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) handleFile(f); e.target.value = ''; });
   document.querySelectorAll('input[name="kindRadio"]').forEach((r) => r.addEventListener('change', () => { saveSettings(); if (state.fileLoaded) analyzeSheet(); }));
@@ -276,6 +282,7 @@
         return;
       }
       state.fileLoaded = true; state.excluded = new Set(); state.rows = []; state.forcedHeaderIdx = null;
+      $('previewIssues').checked = false;
       info.textContent = `✔ ${name}（${(size / 1024).toFixed(1)} KB）を読み込みました` + (filled[0] !== state.sheetNames[0] ? `。空のシートを飛ばして「${filled[0]}」を開いています` : '');
       $('sheet').innerHTML = state.sheetNames.map((n) => `<option value="${esc(n)}"${n === filled[0] ? ' selected' : ''}>${esc(n)}${hasData(n) ? '' : '（空）'}</option>`).join('');
       state.sheetName = filled[0];
@@ -371,7 +378,11 @@
     const totals = rows.filter((r) => O.isTotalRow(r, state.mapping)).length;
     const heads = rows.filter((r) => !O.isTotalRow(r, state.mapping) && O.isRepeatedHeader(r, state.table[state.headerIdx])).length;
     const skipped = [totals && `合計行 ${totals} 行`, heads && `途中の見出し ${heads} 行`].filter(Boolean).join('・');
-    $('rowCount').textContent = `${rows.length - totals - heads} 行を認識${skipped ? `（${skipped}を除外）` : ''}`;
+    const recognized = rows.length - totals - heads;
+    $('rowCount').textContent = `${recognized} 行を認識${skipped ? `（${skipped}を除外）` : ''}`;
+    const limit = $('mappingLimit');
+    limit.hidden = state.pro || recognized <= FREE_LIMIT;
+    limit.textContent = limit.hidden ? '' : `無料プランは1回 ${FREE_LIMIT} 件まで出力できます。実際の出力件数と対象外の行は、最後の確認画面で確認できます。`;
     $('toStep3').disabled = !mappingComplete();
   }
 
@@ -423,6 +434,14 @@
   // Step 4: 行の組み立て・辞書照合・検証・プレビュー
   // ------------------------------------------------------------
   async function rebuildRows() {
+    state.previewReady = false;
+    lastBytes = null;
+    $('download').disabled = true;
+    $('download').textContent = '全銀フォーマットをダウンロード';
+    $('downloadName').textContent = '振込先を確認中…';
+    $('summary').textContent = '';
+    for (const id of ['previewWrap', 'previewEmpty', 'freeLimit', 'headerErrors', 'dateWarn']) $(id).hidden = true;
+    $('previewIssues').disabled = true;
     const m = state.mapping, opts = convOpts();
     const rows = [];
     state.table.slice(state.headerIdx + 1).forEach((r, i) => {
@@ -460,6 +479,9 @@
         else if (/^\d+$/.test(r.branchName || '')) r.branchName = '';   // 支店名の欄にコードが書かれていた場合
       }
     }
+    if (state.rows !== rows || state.step !== 4) return;
+    state.previewReady = true;
+    $('previewIssues').disabled = false;
     renderPreview();
   }
 
@@ -468,6 +490,20 @@
     const inc = state.rows.filter((r) => !state.excluded.has(r._src));
     return state.pro ? inc : inc.slice(0, FREE_LIMIT);
   }
+
+  function applyPreviewFilter() {
+    const onlyIssues = $('previewIssues').checked;
+    const rows = $('preview').querySelectorAll('tbody tr');
+    let visible = 0;
+    for (const row of rows) {
+      row.hidden = onlyIssues && !row.classList.contains('bad') && !row.classList.contains('warn');
+      if (!row.hidden) visible++;
+    }
+    const empty = onlyIssues && visible === 0;
+    $('previewEmpty').hidden = !empty;
+    $('previewWrap').hidden = empty;
+  }
+  $('previewIssues').addEventListener('change', applyPreviewFilter);
 
   function renderPreview() {
     const kind = currentKind();
@@ -485,13 +521,13 @@
       if (!skipped) { seen++; if (!state.pro && seen > FREE_LIMIT) { limited = true; overLimit++; } }
       if (!skipped && !limited) { if (errs.length) ngCount++; else { okCount++; total += r.amount; if (warns.length) warnCount++; } }
       const dep = { 1: '普通', 2: '当座', 4: '貯蓄', 9: 'その他' }[r.depositType] || r.depositType;
-      const status = skipped ? '<span class="tag">除外</span>' : limited ? '<span class="tag warn">Free上限外</span>' : errs.length ? '<span class="tag ng">エラー</span>' : warns.length ? '<span class="tag warn">確認</span>' : '<span class="tag ok">OK</span>';
+      const status = skipped ? '<span class="tag">除外</span>' : limited ? '<span class="tag warn">上限対象外</span>' : errs.length ? '<span class="tag ng">エラー</span>' : warns.length ? '<span class="tag warn">要確認</span>' : '<span class="tag ok">OK</span>';
       html += `<tr class="${skipped || limited ? 'skip' : errs.length ? 'bad' : warns.length ? 'warn' : ''}" data-i="${i}">`
-        + `<td><input type="checkbox" class="inc" ${skipped ? '' : 'checked'} title="この行を含める"></td><td>${status}</td><td>${r._src}</td>`
+        + `<td><input type="checkbox" class="inc" ${skipped ? '' : 'checked'} aria-label="${r._src}行目を出力に含める"></td><td>${status}</td><td>${r._src}</td>`
         + `<td>${esc(r.bankCode)}${r._dictBank ? `<br><span class="sub">${esc(r._dictBank)}</span>` : ''}</td>`
         + `<td>${esc(r.branchCode)}${r._dictBranch ? `<br><span class="sub">${esc(r._dictBranch)}</span>` : ''}</td>`
         + `<td>${dep}</td><td>${esc(r.accountNo)}</td>`
-        + `<td><input class="name" value="${esc(r.name)}" maxlength="30" title="元の値: ${esc(r._rawName)}"></td>`
+        + `<td><input class="name" value="${esc(r.name)}" maxlength="30" aria-label="${r._src}行目の受取人名" title="元の値: ${esc(r._rawName)}"></td>`
         + `<td class="r">${Number.isFinite(r.amount) ? r.amount.toLocaleString() : esc(String(r.amount))}</td>`;
       if (kind === '21') html += `<td>${esc(r.customerCode1)}${r.customerCode2 ? '/' + esc(r.customerCode2) : ''}</td>`;
       else html += `<td>${esc(r.employeeNo)}</td><td>${esc(r.deptCode)}</td>`;
@@ -508,15 +544,21 @@
       if (inp.checked) state.excluded.delete(r._src); else state.excluded.add(r._src);
       renderPreview();
     }));
-    $('summary').innerHTML = `<div><small>振込件数</small><b>${okCount + ngCount}</b> 件</div>`
-      + `<div class="ok"><small>OK</small><b>${okCount}</b> 件</div>`
-      + `<div class="${warnCount ? 'warn' : ''}"><small>要確認</small><b>${warnCount}</b> 件</div>`
-      + `<div class="${ngCount ? 'ng' : ''}"><small>エラー</small><b>${ngCount}</b> 件</div>`
-      + `<div><small>合計金額</small><b>¥${total.toLocaleString()}</b></div>`;
+    $('summary').innerHTML = `<div class="review-totals">
+      <div><small>出力対象</small><b>${okCount + ngCount}</b> 件 <span>／ 読み込み ${state.rows.length} 件</span></div>
+      <div><small>${ngCount ? 'エラーのない行の合計金額' : '出力対象の合計金額'}</small><b>¥${total.toLocaleString()}</b></div>
+    </div><ul class="review-counts">
+      <li>OK <b>${okCount - warnCount}</b>件</li>
+      <li class="${warnCount ? 'warn' : ''}">要確認 <b>${warnCount}</b>件</li>
+      <li class="${ngCount ? 'ng' : ''}">エラー <b>${ngCount}</b>件</li>
+      <li>手動で除外 <b>${state.rows.length - seen}</b>件</li>
+    </ul>`;
     const fl = $('freeLimit');
     fl.hidden = !overLimit;
-    fl.innerHTML = overLimit ? `無料プランは1回 ${FREE_LIMIT} 件までです。<b>${overLimit} 件</b>が出力対象外になっています（表の「Free上限外」）。Proにすると件数無制限になります。 <button type="button" class="btn mini" id="freeLimitPro">⭐ Proのキーを入力</button> <a class="btn mini" href="pricing.html">料金を見る</a>` : '';
+    fl.innerHTML = overLimit ? `<b>${overLimit} 件は無料プランの上限により出力されません。</b> Proは件数無制限です。<div class="limit-actions"><a class="btn mini" href="/pricing.html" target="_blank" rel="noopener">Proの料金を見る（別タブ）</a><button type="button" class="btn mini" id="freeLimitPro">Proキーを入力</button></div>` : '';
     if (overLimit) $('freeLimitPro').addEventListener('click', () => $('proBtn').click());
+    $('download').textContent = overLimit ? `対象の ${FREE_LIMIT} 件をダウンロード` : '全銀フォーマットをダウンロード';
+    applyPreviewFilter();
     generate(ngCount === 0 && okCount > 0);
   }
 

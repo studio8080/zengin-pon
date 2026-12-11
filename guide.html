@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="全銀ポン">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:title" content="Excelの支払一覧を全銀データに｜給与・仕入先振込の手順｜全銀ポン">
+<meta property="og:title" content="Excelの給与・支払一覧から全銀データを作る手順｜全銀ポン">
 <meta property="og:description" content="少人数の経理向けに、Excelの支払一覧・給与振込一覧から全銀フォーマットを作る手順を説明。準備する情報、サンプル体験、件数・合計の照合、銀行への取込まで。1回20件まで登録不要で、送金は行いません。">
 <meta property="og:url" content="https://zenginpon.kokokikaku.com/guide.html">
 <meta property="og:image" content="https://zenginpon.kokokikaku.com/assets/ogp.png">
@@ -22,11 +22,11 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="全銀ポン — Excelの振込一覧を、全銀フォーマットに変換">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Excelの支払一覧を全銀データに｜給与・仕入先振込の手順｜全銀ポン">
+<meta name="twitter:title" content="Excelの給与・支払一覧から全銀データを作る手順｜全銀ポン">
 <meta name="twitter:description" content="少人数の経理向けに、Excelの支払一覧・給与振込一覧から全銀フォーマットを作る手順を説明。準備する情報、サンプル体験、件数・合計の照合、銀行への取込まで。1回20件まで登録不要で、送金は行いません。">
 <meta name="twitter:image" content="https://zenginpon.kokokikaku.com/assets/ogp.png">
 <!-- /site:head -->
-<title>Excelの支払一覧を全銀データに｜給与・仕入先振込の手順｜全銀ポン</title>
+<title>Excelの給与・支払一覧から全銀データを作る手順｜全銀ポン</title>
 <meta name="description" content="少人数の経理向けに、Excelの支払一覧・給与振込一覧から全銀フォーマットを作る手順を説明。準備する情報、サンプル体験、件数・合計の照合、銀行への取込まで。1回20件まで登録不要で、送金は行いません。">
 <link rel="canonical" href="https://zenginpon.kokokikaku.com/guide.html">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -61,7 +61,7 @@
   <div class="callout ok answer">
     <p>仕入先への支払い、給与・賞与、立替経費の精算で使う一覧を、全銀フォーマットへ変換できます。まず架空のサンプルで、列の確認からファイルのダウンロードまで試してください。</p>
     <p>1回20件まで登録不要。銀行への送金や承認は行わないため、作成後はご契約のネットバンキングで取込条件と振込内容を確認します。</p>
-    <p><a class="btn primary" href="/#tool">サンプルで変換の流れを試す</a></p>
+    <p><a class="btn primary" href="/#samples">架空のサンプルで変換を試す</a></p>
   </div>
   <nav aria-label="使い方の目次"><ul><li><a href="#monthly-work">毎月の支払いで使う場面</a></li><li><a href="#prepare">準備するもの</a></li><li><a href="#steps">変換から銀行への取込まで</a></li><li><a href="#banks">銀行別の取込方法</a></li><li><a href="#notes">確認とデータの扱い</a></li></ul></nav>
 
@@ -84,7 +84,7 @@
 
   <h2 id="steps">変換から銀行への取込まで</h2>
   <h3>1. ファイルを選ぶ</h3>
-  <p>総合振込・給与振込・賞与振込のどれかを選び、ファイルをドラッグ＆ドロップします。Googleスプレッドシートの場合は「Googleスプレッドシートから選ぶ」を押してシートを選びます（選んだファイルだけを読む権限で、中身はGoogleからブラウザへ直接届きます）。</p>
+  <p>総合振込・給与振込・賞与振込のどれかを選び、「ファイルを選ぶ」で振込一覧を開きます。ドラッグ＆ドロップも使えます。Googleスプレッドシートの場合は専用ボタンでシートを選びます（選んだファイルだけを読む権限で、中身はGoogleからブラウザへ直接届きます）。</p>
   <h3>2. 列を確認する</h3>
   <p>見出し名と値の形から、どの列が「銀行」「支店」「口座番号」「受取人名」「金額」かを自動で割り当てます。「推定」と付いた項目は見出しではなく中身から判断したものなので、右の「例」を見て確認してください。1つのセルに複数の項目が入っている列（例:「みずほ銀行 渋谷支店」）は自動で分けます。合計行は除外します。</p>
   <div class="callout">Pro では、同じ形のファイルを次に読み込んだときに前回の割り当てを自動で復元します（Free ではページを閉じるまで有効）。給与計算表のように毎月同じ形なら、2回目からは確認だけで済みます。</div>
@@ -95,10 +95,11 @@
   <table>
     <tr><th>表示</th><th>意味</th><th>どうする</th></tr>
     <tr><td><span class="tag ok">OK</span></td><td>問題なし</td><td>そのまま</td></tr>
-    <tr><td><span class="tag warn">確認</span></td><td>出力はできるが、銀行で弾かれる可能性がある（コードが一覧に無い、候補が複数など）</td><td>内容を見直す。問題なければそのまま</td></tr>
+    <tr><td><span class="tag warn">要確認</span></td><td>出力はできるが、銀行で弾かれる可能性がある（コードが一覧に無い、候補が複数など）</td><td>メッセージに沿って内容を照合</td></tr>
     <tr><td><span class="tag ng">エラー</span></td><td>出力できない（桁数、使えない文字、金額が0など）</td><td>受取人名はその場で書き換え可。他は元ファイルを直すか、チェックを外して除外</td></tr>
+    <tr><td><span class="tag warn">上限対象外</span></td><td>無料プランの1回20件の出力枠に含まれない</td><td>対象外の件数を確認する</td></tr>
   </table>
-  <p>件数と合計金額が元の表と合っていることを確かめてから「全銀フォーマットをダウンロード」を押します。</p>
+  <p>「出力対象の要確認・エラーだけ表示」を使うと、見直す行を探せます。警告やエラーを確認し、出力対象の件数・合計金額を元の表と照合してからダウンロードします。</p>
   <h3>5. ネットバンキングに取り込む</h3>
   <p>ネットバンキングの「振込データ取込」「ファイル受付」「一括振込（ファイルアップロード）」などのメニューからダウンロードしたファイルを選び、画面に表示される件数・合計金額・振込先を確認して承認します。</p>
 
@@ -136,11 +137,11 @@
   </section>
 </article>
 <!-- site:footer -->
-<section class="site-sns-share wrap" id="site-sns-share" aria-label="このページを共有" data-url="https://zenginpon.kokokikaku.com/guide.html" data-title="Excelの支払一覧を全銀データに｜給与・仕入先振込の手順｜全銀ポン">
+<section class="site-sns-share wrap" id="site-sns-share" aria-label="このページを共有" data-url="https://zenginpon.kokokikaku.com/guide.html" data-title="Excelの給与・支払一覧から全銀データを作る手順｜全銀ポン">
   <span class="site-sns-share__label">このページを共有</span>
-  <a href="https://twitter.com/intent/tweet?text=Excel%E3%81%AE%E6%94%AF%E6%89%95%E4%B8%80%E8%A6%A7%E3%82%92%E5%85%A8%E9%8A%80%E3%83%87%E3%83%BC%E3%82%BF%E3%81%AB%EF%BD%9C%E7%B5%A6%E4%B8%8E%E3%83%BB%E4%BB%95%E5%85%A5%E5%85%88%E6%8C%AF%E8%BE%BC%E3%81%AE%E6%89%8B%E9%A0%86%EF%BD%9C%E5%85%A8%E9%8A%80%E3%83%9D%E3%83%B3&amp;url=https%3A%2F%2Fzenginpon.kokokikaku.com%2Fguide.html" target="_blank" rel="noopener noreferrer">X</a>
+  <a href="https://twitter.com/intent/tweet?text=Excel%E3%81%AE%E7%B5%A6%E4%B8%8E%E3%83%BB%E6%94%AF%E6%89%95%E4%B8%80%E8%A6%A7%E3%81%8B%E3%82%89%E5%85%A8%E9%8A%80%E3%83%87%E3%83%BC%E3%82%BF%E3%82%92%E4%BD%9C%E3%82%8B%E6%89%8B%E9%A0%86%EF%BD%9C%E5%85%A8%E9%8A%80%E3%83%9D%E3%83%B3&amp;url=https%3A%2F%2Fzenginpon.kokokikaku.com%2Fguide.html" target="_blank" rel="noopener noreferrer">X</a>
   <a href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fzenginpon.kokokikaku.com%2Fguide.html" target="_blank" rel="noopener noreferrer">LINE</a>
-  <a href="https://www.threads.com/intent/post?url=https%3A%2F%2Fzenginpon.kokokikaku.com%2Fguide.html&amp;text=Excel%E3%81%AE%E6%94%AF%E6%89%95%E4%B8%80%E8%A6%A7%E3%82%92%E5%85%A8%E9%8A%80%E3%83%87%E3%83%BC%E3%82%BF%E3%81%AB%EF%BD%9C%E7%B5%A6%E4%B8%8E%E3%83%BB%E4%BB%95%E5%85%A5%E5%85%88%E6%8C%AF%E8%BE%BC%E3%81%AE%E6%89%8B%E9%A0%86%EF%BD%9C%E5%85%A8%E9%8A%80%E3%83%9D%E3%83%B3" target="_blank" rel="noopener noreferrer">Threads</a>
+  <a href="https://www.threads.com/intent/post?url=https%3A%2F%2Fzenginpon.kokokikaku.com%2Fguide.html&amp;text=Excel%E3%81%AE%E7%B5%A6%E4%B8%8E%E3%83%BB%E6%94%AF%E6%89%95%E4%B8%80%E8%A6%A7%E3%81%8B%E3%82%89%E5%85%A8%E9%8A%80%E3%83%87%E3%83%BC%E3%82%BF%E3%82%92%E4%BD%9C%E3%82%8B%E6%89%8B%E9%A0%86%EF%BD%9C%E5%85%A8%E9%8A%80%E3%83%9D%E3%83%B3" target="_blank" rel="noopener noreferrer">Threads</a>
   <button type="button" data-share-copy>リンクをコピー</button>
   <button type="button" data-share-native hidden>その他の共有…</button>
   <span class="site-sns-share__status" data-share-status role="status" aria-live="polite"></span>
