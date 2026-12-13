@@ -570,3 +570,15 @@ mark.badch { background: #ffd5cf; color: var(--ng); border-radius: 3px; padding:
   .article h2 { font-size: 19px; padding: 10px 12px; }
   .minitool { padding: 18px 14px; }
 }
+
+a.koko-brand{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:none;gap:7px;width:auto;min-height:46px;padding:3px 11px 3px 4px;background:#fff;border:1px solid #dbc598;border-radius:13px;box-shadow:0 2px 0 #704d1712;text-decoration:none}
+a.koko-brand img{display:block;object-fit:contain;max-width:none;margin:0}
+a.koko-brand img:first-child{width:40px;height:40px;border-radius:9px}
+a.koko-brand img:last-child{width:81px;height:auto}
+a.koko-brand:hover{border-color:#ad7815;box-shadow:0 2px 6px #704d1726}
+a.koko-brand:focus-visible{outline:3px solid #1160ac;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+ a.koko-brand img:first-child{transition:transform .18s ease}
+ a.koko-brand:is(:hover,:focus-visible) img:first-child{transform:translateY(-2px) rotate(-6deg)}
+}
+@media print{a.koko-brand{display:none!important}}
