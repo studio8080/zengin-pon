@@ -90,6 +90,9 @@ let branchTotal = 0;
 for (const code of Object.keys(banks).sort()) {
   const [name, kana] = banks[code];
   const fn = fullName(code, name);
+  // 検索結果では半角英数字で表示する（例: ドコモＳＭＴＢネット銀行 → ドコモSMTBネット銀行）。
+  // 利用者が入力する表記と揃えるため。正式名は本文の「正式名」に残す。
+  const dn = fn.normalize('NFKC');
   let branches = {};
   const bf = path.join(ROOT, 'data', 'branches', `${code}.json`);
   if (fs.existsSync(bf)) branches = JSON.parse(fs.readFileSync(bf, 'utf8'));
@@ -99,8 +102,8 @@ for (const code of Object.keys(banks).sort()) {
   branchTotal += list.length;
   const rows = list.map((bc) => `<tr><td class="mono">${bc}</td><td>${esc(branches[bc][0])}</td><td>${esc(branches[bc][1])}</td></tr>`).join('\n');
   const body = `<article class="article">
-  <h1>${esc(fn)}の銀行コード・支店コード一覧</h1>
-  <p class="updated">金融機関コード <strong class="mono">${code}</strong> ／ カナ: ${esc(kana)} ／ ${list.length} 支店 ／ ${version} 版の全銀協公開データに基づく</p>
+  <h1>${esc(dn)}の銀行コード・支店コード一覧</h1>
+  <p class="updated">金融機関コード <strong class="mono">${code}</strong>${dn !== fn ? ` ／ 正式名: ${esc(fn)}` : ''} ／ カナ: ${esc(kana)} ／ ${list.length} 支店 ／ ${version} 版の全銀協公開データに基づく</p>
   ${isLegacy2356 ? mergerNotice2356 : `<div class="callout">振込データ（全銀フォーマット）では、この <strong>金融機関コード ${code}</strong> と下の <strong>3桁の支店コード</strong> を使います。銀行名・支店名は任意項目で、コードから自動で判定されます。</div>`}
   ${searchPilot ? `<p><label for="q"><strong>支店名・カナ・支店コードで絞り込む</strong></label><br>
     <input id="q" type="search" aria-controls="t" aria-describedby="search-help" placeholder="${list.length ? `例: ${esc(branches[list[0]][0])}、${esc(list[0])}` : '支店名・3桁の支店コード'}" style="width:100%;max-width:420px;font-size:16px"></p>
@@ -114,11 +117,11 @@ ${rows}
 </article>`;
   const url = `${SITE}/banks/${code}.html`;
   fs.writeFileSync(path.join(outDir, `${code}.html`), page({
-    title: `${fn}の銀行コード（${code}）と支店コード一覧｜全銀ポン`,
-    description: isLegacy2356 ? '興栄信用組合（2356）の合併前の支店コード一覧。2026年11月24日以降の振込は最新の口座情報をご確認ください。' : searchPilot ? `${fn}の銀行コードは${code}。${list.length}支店の支店名・カナ・3桁の支店コードを一覧で確認し、ひらがなや全角・半角でも絞り込めます。${version}版のデータを掲載。` : `${fn}（金融機関コード ${code}）の支店コード・支店名の一覧。振込データ（全銀フォーマット）作成に必要な4桁の銀行コードと3桁の支店コードを確認できます。`,
+    title: isLegacy2356 ? `${dn}の銀行コード（${code}）と支店コード一覧｜全銀ポン` : `${dn}の銀行コードは${code}｜支店コード一覧${list.length ? `（${list.length}支店）` : ''}｜全銀ポン`,
+    description: isLegacy2356 ? '興栄信用組合（2356）の合併前の支店コード一覧。2026年11月24日以降の振込は最新の口座情報をご確認ください。' : searchPilot ? `${dn}の銀行コードは${code}。${list.length}支店の支店名・カナ・3桁の支店コードを一覧で確認し、ひらがなや全角・半角でも絞り込めます。${version}版のデータを掲載。` : (list.length ? `${dn}の銀行コード（金融機関コード）は${code}。${list.length}支店の支店名・カナ・3桁の支店コードを一覧で確認し、支店名やコードで絞り込めます。${version}版の全銀協公開データを掲載。` : `${dn}の銀行コード（金融機関コード）は${code}。振込データ（全銀フォーマット）作成に必要な4桁の金融機関コードを確認できます。${version}版の全銀協公開データを掲載。`),
     canonical: url,
     urlPath: `/banks/${code}.html`,
-    trail: [['無料ツール', '/free-tools/'], ['銀行コード・支店コード検索', '/banks/'], [fn, `/banks/${code}.html`]],
+    trail: [['無料ツール', '/free-tools/'], ['銀行コード・支店コード検索', '/banks/'], [dn, `/banks/${code}.html`]],
     jsonld: { '@context': 'https://schema.org', '@type': 'Dataset', name: `${fn}の支店コード一覧`, description: isLegacy2356 ? `興栄信用組合（2356）の合併前の支店コードと支店名の一覧です。${version}版の公開データに基づきます。` : `${fn}（金融機関コード ${code}）の支店コードと支店名の一覧です。${version}版の公開データをもとに、全銀フォーマットの振込データ作成に必要な4桁の金融機関コードと3桁の支店コードを確認できます。`, license: 'https://opensource.org/licenses/MIT', creator: { '@type': 'Organization', name: 'ここ企画' } },
     body,
   }));
@@ -129,7 +132,7 @@ ${rows}
 const groups = {};
 for (const code of Object.keys(banks).sort()) { const k = kindOf(code); (groups[k] = groups[k] || []).push(code); }
 const groupHtml = Object.entries(groups).map(([k, codes]) => `<h2 id="${esc(k)}">${esc(k)}（${codes.length}）</h2>
-<ul class="banklist">${codes.map((c) => `<li data-s="${esc(c + ' ' + banks[c][0] + ' ' + banks[c][1])}"><a href="${c}.html"><span class="mono">${c}</span> ${esc(fullName(c, banks[c][0]))}</a></li>`).join('')}</ul>`).join('\n');
+<ul class="banklist">${codes.map((c) => `<li data-s="${esc(c + ' ' + banks[c][0] + ' ' + banks[c][1])}"><a href="${c}.html"><span class="mono">${c}</span> ${esc(fullName(c, banks[c][0]).normalize('NFKC'))}</a></li>`).join('')}</ul>`).join('\n');
 const indexBody = `<article class="article" style="max-width:960px">
   <h1>銀行コード・支店コード検索</h1>
   <p class="updated">全国 ${Object.keys(banks).length} 金融機関・${branchTotal.toLocaleString()} 支店。${version} 版の全銀協公開データ（毎週確認して更新）に基づく</p>
@@ -140,8 +143,8 @@ const indexBody = `<article class="article" style="max-width:960px">
   ${cta}
 </article>`;
 fs.writeFileSync(path.join(outDir, 'index.html'), page({
-  title: '銀行コード・支店コード検索（全国の金融機関一覧）｜全銀ポン',
-  description: `全国${Object.keys(banks).length}金融機関の銀行コード（金融機関コード）と支店コードを検索。振込データ・全銀フォーマットの作成に。${version}版の全銀協公開データに基づき毎週確認して更新。`,
+  title: `銀行コード検索・金融機関コード一覧（全国${Object.keys(banks).length}金融機関の支店コード）｜全銀ポン`,
+  description: `銀行コード（金融機関コード）と支店コードを、銀行名・カナ・4桁のコードで検索。全国${Object.keys(banks).length}金融機関・${branchTotal.toLocaleString()}支店の一覧。${version}版の全銀協公開データを毎週確認して掲載。振込データ（全銀フォーマット）の作成に。`,
   canonical: `${SITE}/banks/`,
   urlPath: '/banks/',
   trail: [['無料ツール', '/free-tools/'], ['銀行コード・支店コード検索', '/banks/']],
