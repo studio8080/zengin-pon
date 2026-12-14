@@ -146,3 +146,6 @@ t('検証エラー', () => {
 });
 
 console.log(`\n${passed} tests passed`);
+
+// Run the shared conversion and standalone-calculator regression cases in the standard CI job.
+require('./yucho-short.test.cjs');

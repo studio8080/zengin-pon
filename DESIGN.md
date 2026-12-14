@@ -17,6 +17,12 @@
 
 既存の静的HTML/CSSで実装。外部素材、フォント、ライブラリ、通信先の追加はしない。動きを増やさず、既存のreduced-motion対応を継続する。
 
+## 2026-12-11の更新
+
+- 紹介には架空の支払一覧と出力件数・合計を一組で掲載。主操作は「1回20件まで無料で変換」、手元に表がない場合はトップのサンプルから始められる。
+- ファイル選択ボタンを読み込み枠の中心に置き、ドラッグ＆ドロップ、サンプル、Googleスプレッドシートを使い分けられるようにした。ファイルの受け付け方は[USWDSのFile input](https://designsystem.digital.gov/components/file-input/)を参照。
+- 確認画面では件数・合計・対象外の理由を先に表示し、対象行だけを絞れる構成にした。[GOV.UK Design SystemのCheck answers](https://design-system.service.gov.uk/patterns/check-answers/)を参照し、確認項目と修正の入口を近付けた。375pxでは件数と合計を2列で表示し、表だけを横スクロールできる。
+
 ## 検証
 
 検証結果と未確認項目は `docs/design-validation-20261011.md` に記録する。架空サンプルのみを使い、口座情報・ライセンス値を証跡に載せない。

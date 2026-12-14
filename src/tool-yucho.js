@@ -10,26 +10,14 @@
   var branches = null; // 金融機関辞書にある店名（カナつき）。読めなければ漢数字だけ表示する
   fetch('/data/branches/9900.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { branches = j; render(); }).catch(function () {});
 
-  function digits(s) {
-    return String(s || '').replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[^0-9]/g, '');
-  }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function row(label, value, note) {
     return '<div class="result-row"><span class="result-label">' + label + '</span><span class="result-value mono">' + esc(value) + '</span>' + (note ? '<span class="result-note">' + esc(note) + '</span>' : '') + '</div>';
   }
 
   function render() {
-    var k = digits(kigo.value), b = digits(bango.value);
-    if (!k && !b) { out.innerHTML = '<p class="hint">記号と番号を入れると、ここに結果が出ます。</p>'; return; }
-    var problems = [];
-    if (k.length !== 5) problems.push('記号は5桁です（いま ' + k.length + ' 桁）。');
-    else if (k[0] !== '0' && k[0] !== '1') problems.push('記号は 0 か 1 で始まります。通帳の記号をもう一度確かめてください。');
-    if (!b) problems.push('番号を入れてください。');
-    else if (b.length > 8) problems.push('番号は最大8桁です（いま ' + b.length + ' 桁）。');
-    if (k.length === 5 && k[0] === '1' && b && b.slice(-1) !== '1') problems.push('総合口座（記号が1で始まる）の番号は、ふつう末尾が 1 です。番号をもう一度確かめてください。');
-    if (problems.length && (k.length !== 5 || !b || b.length > 8 || (k[0] !== '0' && k[0] !== '1'))) {
-      out.innerHTML = '<p class="result-ng">' + problems.map(esc).join('<br>') + '</p>'; return;
-    }
+    var k = kigo.value, b = bango.value;
+    if (!k.trim() && !b.trim()) { out.innerHTML = '<p class="hint">記号と番号を入れると、ここに結果が出ます。</p>'; return; }
     var r;
     try { r = Z.yuchoToZengin(k, b); } catch (e) { out.innerHTML = '<p class="result-ng">' + esc(e.message) + '</p>'; return; }
     var kanji = r.branchCode.split('').map(function (d) { return KANJI[Number(d)]; }).join('');
@@ -42,7 +30,6 @@
       + row('口座番号', r.accountNo, '7桁')
       + '</div>';
     if (branches && !known) html += '<p class="result-warn">店番 ' + esc(r.branchCode) + ' は、金融機関一覧に見当たりません。記号の2・3桁目をもう一度確かめてください。</p>';
-    if (problems.length) html += '<p class="result-warn">' + problems.map(esc).join('<br>') + '</p>';
     out.innerHTML = html;
   }
   kigo.addEventListener('input', render);
