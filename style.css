@@ -40,7 +40,7 @@ h3 { font-size: 17px; margin: 0 0 6px; }
 .site-head .in { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
 .brand .logo { width: 38px; height: 38px; }
-.brand b { font-size: 18px; }
+.brand b { font-size: 19px; font-weight: 900; letter-spacing: .01em; color: var(--navy); }
 .brand small { display: block; font-size: 11px; color: var(--muted); line-height: 1.2; }
 .nav { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 .nav a { text-decoration: none; color: var(--ink); font-size: 14px; padding: 8px 12px; border-radius: 8px; }
@@ -585,3 +585,68 @@ a.koko-brand:focus-visible{outline:3px solid #1160ac;outline-offset:2px}
  a.koko-brand:is(:hover,:focus-visible) img:first-child{transform:translateY(-2px) rotate(-6deg)}
 }
 @media print{a.koko-brand{display:none!important}}
+
+/* ===== 2026-12 ヒーロー刷新：やわらかいミントの面に、生成した粒子感のあるイラスト（CICの色調を参考） ===== */
+:root { --scene-mint: #ccf2d9; --scene-ink: #1d2b44; --scene-sub: #3e4e66; }
+.hero-scene { position: relative; background: var(--bg); padding: 16px 0 8px; border-bottom: 0; }
+.hero-scene .hero-panel { position: relative; max-width: 1400px; margin: 0 auto; width: calc(100% - 32px); min-height: clamp(460px, 42vw, 600px);
+  border-radius: 24px; overflow: hidden; background: var(--scene-mint); display: grid; align-items: center; }
+.hero-scene .hero-bg { position: absolute; inset: 0; }
+.hero-scene .hero-bg img { width: 100%; height: 100%; object-fit: cover; object-position: left center; display: block; }
+.hero-scene .in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; width: 100%; }
+.hero-scene .hero-copy { grid-column: 2; padding: clamp(28px, 4vw, 56px) 0; }
+.hero-scene .kicker { display: block; margin: 0 0 12px; color: #4b6a5a; font-size: .875rem; font-weight: 700; }
+.hero-scene h1 { color: var(--scene-ink); font-weight: 800; font-size: clamp(1.9rem, 3.2vw, 2.9rem); line-height: 1.3; letter-spacing: .01em; margin: 0 0 16px; }
+.hero-scene h1 .nb { display: inline-block; }
+.hero-scene .lead { color: var(--scene-sub); max-width: 30em; margin: 0 0 24px; }
+.hero-scene .ctas { gap: 12px; }
+.hero-scene .ctas .btn { border-radius: 999px; min-height: 52px; padding: 12px 22px 12px 26px; font-weight: 700; border: 0; }
+.hero-scene .ctas .btn.primary { background: var(--scene-ink); color: #fff; gap: 14px; }
+.hero-scene .ctas .btn.primary::after { content: ''; width: 22px; height: 22px; border-radius: 50%; flex: none;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M9 6.5l4.5 4.5L9 15.5' fill='none' stroke='%231d2b44' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 22px no-repeat; }
+.hero-scene .ctas .btn.primary:hover { background: #2c3d5c; }
+.hero-scene .ctas .hero-sample { background: #fff; color: var(--scene-ink); box-shadow: 0 1px 0 #00000014, 0 4px 14px #1d2b4412; }
+.hero-scene .ctas .hero-sample:hover { background: #f4faf6; }
+.hero-scene .btn:focus-visible, .hero-scene a:focus-visible { outline: 3px solid var(--scene-ink); outline-offset: 3px; }
+.hero-scene .trust { color: var(--scene-sub); margin-top: 16px; }
+.hero-scene .trust li::before { color: #1f7a4d; }
+.hero-scene .hero-guide { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin-top: 14px; }
+.hero-scene .hero-guide a { color: var(--scene-ink); font-weight: 700; }
+.hero-video-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.hero-video-link .play { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px #1d2b441f; }
+.hero-video-link .play::before { content: ''; margin-left: 3px; border-left: 9px solid var(--pop-orange, #ff7a1a); border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+.hero-video-link:hover { text-decoration: underline; }
+.hero-result { display: inline-grid; grid-template-columns: auto auto auto; align-items: center; gap: 2px 10px; margin-top: 18px; padding: 10px 16px; border-radius: 14px;
+  background: #ffffffd9; color: var(--scene-ink); font-size: .8125rem; font-variant-numeric: tabular-nums; line-height: 1.35; }
+.hero-result .res-file { font-weight: 700; color: #176039; }
+.hero-result .res-to { width: 20px; height: 20px; border-radius: 50%; background: #ff7a1a; position: relative; }
+.hero-result .res-to::after { content: ''; position: absolute; left: 7px; top: 5px; border-left: 8px solid #fff; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.hero-result .res-out strong { font-weight: 800; margin-right: 6px; }
+.hero-result small { grid-column: 1 / -1; color: #5b6b82; font-size: .6875rem; }
+@media (max-width: 860px) {
+  .hero-scene .hero-panel { display: block; min-height: 0; width: calc(100% - 24px); border-radius: 18px; }
+  .hero-scene .hero-bg { position: relative; inset: auto; aspect-ratio: 720 / 560; }
+  .hero-scene .hero-bg img { object-position: 30% 60%; }
+  .hero-scene .in { display: block; }
+  .hero-scene .hero-copy { padding: 4px 0 28px; }
+}
+@media (max-width: 640px) {
+  .hero-scene { padding-top: 12px; }
+  .hero-scene h1 { font-size: clamp(25px, 7.2vw, 30px); }
+  .hero-scene .ctas .btn { width: 100%; justify-content: space-between; }
+  .hero-scene .ctas .hero-sample { justify-content: center; }
+  .hero-result { display: grid; }
+}
+/* 特徴：生成イラスト付きのカード（パステルの面＋本文） */
+.feat-hl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 26px 0 22px; }
+.feat-hl article { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 1px 0 #1d2b4410; }
+.feat-hl img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.feat-hl h3 { margin: 18px 20px 6px; font-size: 1.0625rem; color: #1d2b44; }
+.feat-hl p { margin: 0 20px 22px; font-size: .875rem; color: #4a5568; }
+@media (max-width: 860px) { .feat-hl { grid-template-columns: 1fr; gap: 16px; } .feat-hl article { display: grid; grid-template-columns: 40% 1fr; grid-template-rows: auto auto; column-gap: 4px; } .feat-hl img { grid-row: 1 / 3; height: 100%; aspect-ratio: auto; } .feat-hl h3 { grid-column: 2; align-self: end; margin-top: 14px; } .feat-hl p { grid-column: 2; align-self: start; margin-bottom: 14px; } }
+@media (max-width: 480px) { .feat-hl article { display: block; } .feat-hl img { height: auto; aspect-ratio: 3 / 2; } .feat-hl h3 { margin-top: 16px; } }
+/* 操作動画 */
+.demo-video { margin: 22px auto 26px; max-width: 880px; }
+.demo-video video { display: block; width: 100%; height: auto; border-radius: 20px; background: #ccf2d9; box-shadow: 0 10px 30px #1d2b441f; }
+.demo-video figcaption { margin-top: 10px; text-align: center; font-size: .8125rem; color: #5b6b82; }
+html { scroll-padding-top: 80px; }

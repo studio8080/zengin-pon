@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- site:head -->
 <link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#14305c">
@@ -46,7 +46,7 @@
 <a class="skip-link" href="#main">本文へ移動</a>
 <header class="site-head">
   <div class="wrap in">
-    <a class="brand" href="/"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="4" y="6" width="32" height="28" rx="6" fill="#14305c"/><path d="M11 15h18M11 20h18M11 25h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="29" cy="27" r="6" fill="#ff7a1a"/><path d="M26.5 27l1.8 1.8L32 25.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><span><b>全銀ポン</b><small>全銀フォーマット変換ツール</small></span></a>
+    <a class="brand" href="/"><img class="logo" src="/assets/logo-96.png" width="38" height="38" alt=""><span><b>全銀ポン</b><small>全銀フォーマット変換ツール</small></span></a>
     <button class="nav-toggle" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="site-nav">☰</button>
     <nav class="nav" id="site-nav" aria-label="サイト内メニュー">
       <a href="/guide.html">使い方</a>
@@ -71,34 +71,26 @@
   </div>
 </aside>
 <!-- ===== HERO ===== -->
-<section class="hero">
-  <div class="wrap in">
-    <div class="hero-copy">
-      <span class="kicker">総合振込・給与振込・賞与振込</span>
-      <h1>Excel・CSVを、<em>全銀フォーマットへ。</em></h1>
-      <p class="lead">Excel・CSV・テキスト付きPDFの振込一覧を、ネットバンキング用の<strong>全銀フォーマット（FBデータ）</strong>に変換します。列の整理と銀行・支店コードの照合もできます。</p>
-      <div class="ctas">
-        <a class="btn primary big" href="#tool">1回20件まで無料で変換</a>
-        <button class="btn hero-sample" type="button" data-sample="samples/sample_messy.csv" data-kind="21">サンプルで試す</button>
+<section class="hero hero-scene">
+  <div class="hero-panel">
+    <picture class="hero-bg">
+      <source media="(max-width: 860px)" srcset="/assets/illust/hero-sp.webp" width="720" height="608">
+      <img src="/assets/illust/hero.webp" srcset="/assets/illust/hero-1024.webp 1024w, /assets/illust/hero.webp 1536w" sizes="(max-width: 1400px) 100vw, 1400px" width="1536" height="864" alt="" fetchpriority="high">
+    </picture>
+    <div class="wrap in">
+      <div class="hero-copy">
+        <span class="kicker">総合振込・給与振込・賞与振込</span>
+        <h1><span class="nb">Excel・CSVを、</span><span class="nb">全銀フォーマットへ。</span></h1>
+        <p class="lead">Excel・CSV・テキスト付きPDFの振込一覧を、ネットバンキング用の<strong>全銀フォーマット（FBデータ）</strong>に変換します。列の整理と銀行・支店コードの照合もできます。</p>
+        <div class="ctas">
+          <a class="btn primary big" href="#tool">1回20件まで無料で変換</a>
+          <button class="btn hero-sample" type="button" data-sample="samples/sample_messy.csv" data-kind="21">サンプルで試す</button>
+        </div>
+        <ul class="trust"><li>振込データはブラウザ内で処理</li><li>登録・インストール不要</li></ul>
+        <p class="hero-guide"><a class="hero-video-link" href="#demo-video"><span class="play" aria-hidden="true"></span>操作動画を見る（約30秒）</a><a href="/guide.html#monthly-work">毎月の支払いでの使い方</a></p>
+        <p class="hero-result"><span class="res-file">振込一覧.xlsx</span><span class="res-to" aria-hidden="true"></span><span class="res-out"><strong>全銀ファイル</strong>2件・¥455,400</span><small>架空の支払一覧で変換した例</small></p>
       </div>
-      <ul class="trust"><li>振込データはブラウザ内で処理</li><li>登録・インストール不要</li></ul>
-      <p class="hero-guide"><a href="/guide.html#monthly-work">毎月の支払いでの使い方</a></p>
     </div>
-    <figure class="hero-preview">
-      <figcaption><span>変換プレビュー</span><small>架空の支払一覧</small></figcaption>
-      <div class="hero-preview-sheet">
-        <p class="hero-preview-file">振込一覧.xlsx</p>
-        <table aria-label="支払一覧の例">
-          <thead><tr><th scope="col">支払先</th><th scope="col">金額</th></tr></thead>
-          <tbody><tr><td>山田商店</td><td>¥330,000</td></tr><tr><td>佐藤工務店</td><td>¥125,400</td></tr></tbody>
-        </table>
-      </div>
-      <div class="hero-preview-output">
-        <span class="hero-preview-arrow" aria-hidden="true">↓</span>
-        <div><strong>全銀ファイル</strong><small>銀行に取り込む形式</small></div>
-        <b>2件<span>¥455,400</span></b>
-      </div>
-    </figure>
   </div>
 </section>
 
@@ -345,11 +337,13 @@
 
     <h2>「Excelの形がバラバラ」でも、大丈夫。</h2>
     <p class="sub">給与ソフトの出力、税理士さんからもらった表、自分で作った支払リスト。形はみんな違います。だから、整えるところから自動でやります。</p>
+    <div class="feat-hl">
+      <article><img src="/assets/illust/feat-tidy.webp" width="840" height="560" alt="" loading="lazy"><h3>並びを自動で整理</h3><p>見出しの言い方が違っても、列の順番が違っても、見出しが無くても。「三菱UFJ銀行 渋谷支店」「普通 1234567」のように1つのセルに詰まっていても分解します。</p></article>
+      <article><img src="/assets/illust/feat-bank.webp" width="840" height="560" alt="" loading="lazy"><h3>銀行名から支店コードまで自動</h3><p>最新の金融機関一覧（毎週確認して更新）と照合。銀行名・支店名しかない表からコードを補い、存在しないコードや統廃合を送る前に教えます。</p></article>
+      <article><img src="/assets/illust/feat-safe.webp" width="840" height="560" alt="" loading="lazy"><h3>口座情報は外に出さない</h3><p>変換はすべてあなたのブラウザの中で完結。当サイトのサーバーには一切送信しません。通信を切っても動きます。</p></article>
+    </div>
     <div class="cards3">
-      <div class="feat"><div class="ic">🧹</div><h3>並びを自動で整理</h3><p>見出しの言い方が違っても、列の順番が違っても、見出しが無くても。「三菱UFJ銀行 渋谷支店」「普通 1234567」のように1つのセルに詰まっていても分解します。</p></div>
-      <div class="feat"><div class="ic">🏦</div><h3>銀行名から支店コードまで自動</h3><p>最新の金融機関一覧（毎週確認して更新）と照合。銀行名・支店名しかない表からコードを補い、存在しないコードや統廃合を送る前に教えます。</p></div>
       <div class="feat"><div class="ic">🔤</div><h3>名義のカナ変換も任せて</h3><p>「株式会社」→「ｶ)」、ひらがな・全角→半角カナ、ゆうちょの記号番号→店番・口座番号。銀行のルールどおりに直します。</p></div>
-      <div class="feat"><div class="ic">🔒</div><h3>口座情報は外に出さない</h3><p>変換はすべてあなたのブラウザの中で完結。当サイトのサーバーには一切送信しません。通信を切っても動きます。</p></div>
       <div class="feat"><div class="ic">📄</div><h3>PDF・CSVもそのまま</h3><p>給与ソフトの「振込一覧表PDF」（文字が選択できるもの）や、Shift_JIS の CSV もそのまま読めます。Googleスプレッドシートも、選ぶだけで直接読み込めます。</p></div>
       <div class="feat"><div class="ic">📅</div><h3>うっかりを防ぐチェック</h3><p>振込日が銀行休業日ならお知らせ。金額・件数の合計、名義の使えない文字、桁数の間違いを送る前に止めます。</p></div>
     </div>
@@ -362,6 +356,12 @@
     <p class="section-label">ご利用の流れ</p>
     <h2>使い方は3つだけ</h2>
     <p class="sub">ネットバンキングの「振込依頼人コード」だけ手元に用意してください。初回に入れればブラウザが覚えます。</p>
+    <figure class="demo-video" id="demo-video">
+      <video controls muted playsinline preload="none" poster="/assets/demo-poster.webp" width="1280" height="720" aria-describedby="demo-video-cap">
+        <source src="/assets/demo.mp4" type="video/mp4">
+      </video>
+      <figcaption id="demo-video-cap">架空のサンプルで、ファイルの読み込みからダウンロードまでを実際の画面で操作した約30秒の動画です（音声なし）。</figcaption>
+    </figure>
     <div class="steps3">
       <div><h3>ファイルを選ぶ</h3><p>Excel・CSV・PDF。給与計算表でも支払一覧でも。</p></div>
       <div><h3>確認する</h3><p>自動で整理された表を見て、赤い行があれば直すだけ。名義はその場で書き換えられます。</p></div>
