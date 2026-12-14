@@ -53,15 +53,19 @@
 <nav class="crumbs wrap" aria-label="現在位置"><ol><li><a href="/">ホーム</a></li><li><a href="/free-tools/">無料ツール</a></li><li><a href="/banks/">銀行コード・支店コード検索</a></li><li aria-current="page">興栄信組信用組合</li></ol></nav>
 <span id="main" tabindex="-1"></span>
 <article class="article">
-  <h1>興栄信組信用組合の銀行コード・支店コード一覧</h1>
+  <h1>興栄信組信用組合の銀行コード・支店コード一覧（合併前）</h1>
   <p class="updated">金融機関コード <strong class="mono">2356</strong> ／ カナ: コウエイシンクミ ／ 5 支店 ／ 2026-08-24 版の全銀協公開データに基づく</p>
   <div class="callout">
     <p><strong>興栄信用組合（2356）の合併について</strong></p>
-    <p>興栄信用組合は2026年11月24日付で新潟縣信用組合と合併します（11月20日認可）。下の表は合併前の情報です。</p>
+    <p>興栄信用組合は2026年11月24日付で新潟縣信用組合と合併しました（11月20日認可）。下の表は合併前の情報です。</p>
     <p>振込指定日が2026年11月24日以降の場合は、振込データを作成・利用する前に、受取人と金融機関の公式案内で最新の口座情報を確認してください。旧コードの受付可否は、このページでは確認できません。</p>
-    <p><a href="https://lfb.mof.go.jp/kantou/kinyuu/kinyu/pagekt_cnt_20261120001.html">関東財務局の合併認可</a> ／ <a href="/updates.html">全銀ポンの再照合・既存ファイルの注意事項</a></p>
+    <p><a href="https://lfb.mof.go.jp/kantou/kinyuu/kinyu/pagekt_cnt_20261120001.html">関東財務局の合併認可</a> ／ <a href="https://www.niigata-kenshin.co.jp/uploads/20261124_gappei.pdf">新潟縣信用組合のお知らせ（PDF）</a> ／ <a href="/updates.html">全銀ポンの再照合・既存ファイルの注意事項</a></p>
   </div>
-  <p><input id="q" type="search" placeholder="支店名・支店コードで絞り込み" style="width:100%;max-width:420px"></p>
+  <p><label for="q"><strong>支店名・カナ・支店コードで絞り込む</strong></label><br>
+    <input id="q" type="search" aria-controls="t" aria-describedby="search-help" placeholder="例: 本店、001" style="width:100%;max-width:420px;font-size:16px"></p>
+  <p id="search-help" class="hint">支店名の一部・ひらがな・カナ・3桁の支店コードで検索できます。全角・半角のどちらでも入力できます。</p>
+  <p><span id="search-count" role="status" aria-live="polite" aria-atomic="true">5支店を表示</span> <button id="search-reset" type="button" hidden>絞り込みを解除</button></p>
+  <p id="search-empty" class="callout" hidden>一致する支店がありません。支店名の一部か、3桁の支店コードでお試しください。掲載データの範囲での検索のため、見つからない場合は金融機関の公式案内をご確認ください。</p>
   <div class="tablewrap"><table id="t"><thead><tr><th>支店コード</th><th>支店名</th><th>カナ</th></tr></thead><tbody>
 <tr><td class="mono">001</td><td>本店</td><td>ホンテン</td></tr>
 <tr><td class="mono">002</td><td>大野</td><td>オオノ</td></tr>
@@ -69,6 +73,7 @@
 <tr><td class="mono">004</td><td>寺尾</td><td>テラオ</td></tr>
 <tr><td class="mono">005</td><td>酒屋</td><td>サカヤ</td></tr>
   </tbody></table></div>
+  <p><a href="/banks/">別の金融機関を探す</a> ／ <a href="/guide.html">振込用のExcelを準備する</a></p>
   <p class="hint">支店の新設・統廃合により最新の情報と異なる場合があります。正確な情報は各金融機関にご確認ください。</p>
 </article>
 <section class="site-sns-share wrap" id="site-sns-share" aria-label="このページを共有" data-url="https://zenginpon.kokokikaku.com/banks/2356.html" data-title="興栄信組信用組合の銀行コード（2356）と支店コード一覧｜全銀ポン">
@@ -117,7 +122,7 @@
   <div class="wrap copy">© ここ企画 — 本サービスは振込データ（ファイル）の作成のみを行い、送金は行いません。振込内容の最終確認はご自身のネットバンキングで行ってください。</div>
 </footer>
 <script src="/config.js"></script>
-<script src="/src/banks.js"></script>
+<script src="/src/banks.js?v=20261214"></script>
 <script src="/src/site.js"></script>
 </body>
 </html>

@@ -7,38 +7,36 @@
       .replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 96); })
       .replace(/[！-～]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 65248); });
   }
-  var items = [].slice.call(document.querySelectorAll('.banklist li'));
-  if (items.length) {
-    // 一覧ページ: 金融機関名・カナ・コードで絞り込み、空になった見出しは隠す
-    var heads = [].slice.call(document.querySelectorAll('h2'));
-    q.addEventListener('input', function () {
-      var v = norm(q.value);
-      items.forEach(function (li) { li.style.display = !v || norm(li.getAttribute('data-s')).indexOf(v) >= 0 ? '' : 'none'; });
-      heads.forEach(function (h) {
-        var ul = h.nextElementSibling; if (!ul || !ul.children) return;
-        h.style.display = [].some.call(ul.children, function (li) { return li.style.display !== 'none'; }) ? '' : 'none';
-      });
-    });
-    return;
-  }
-  // 各銀行ページ: 支店名・支店コードで絞り込み
-  var rows = [].slice.call(document.querySelectorAll('#t tbody tr'));
+  var directory = !!document.querySelector('.banklist');
+  var rows = Array.from(document.querySelectorAll(directory ? '.banklist li' : '#t tbody tr'));
+  var search = rows.map(function (row) {
+    // Prevent a search matching the boundary between the code and the name.
+    return directory ? row.getAttribute('data-s').split(' ').map(norm)
+      : Array.from(row.cells, function (cell) { return norm(cell.textContent); });
+  });
+  var groups = Array.from(document.querySelectorAll('.banklist'));
   var count = document.getElementById('search-count');
   var empty = document.getElementById('search-empty');
   var reset = document.getElementById('search-reset');
-  function filterBranches() {
+  function filter() {
     var v = norm(q.value);
     var visible = 0;
-    rows.forEach(function (r) {
-      var match = !v || norm(r.textContent).indexOf(v) >= 0;
-      r.style.display = match ? '' : 'none';
+    rows.forEach(function (row, i) {
+      var match = !v || search[i].some(function (value) { return value.includes(v); });
+      row.hidden = !match;
       if (match) visible++;
     });
-    if (count) count.textContent = v ? rows.length + '支店中' + visible + '支店を表示' : rows.length + '支店を表示';
+    groups.forEach(function (ul) {
+      var hidden = !ul.querySelector('li:not([hidden])');
+      ul.hidden = hidden;
+      ul.previousElementSibling.hidden = hidden;
+    });
+    var unit = directory ? '金融機関' : '支店';
+    if (count) count.textContent = (v ? rows.length + unit + '中' : '') + visible + unit + 'を表示';
     if (empty) empty.hidden = visible !== 0;
     if (reset) reset.hidden = !v;
   }
-  q.addEventListener('input', filterBranches);
-  if (reset) reset.addEventListener('click', function () { q.value = ''; filterBranches(); q.focus(); });
-  filterBranches();
+  q.addEventListener('input', filter);
+  if (reset) reset.addEventListener('click', function () { q.value = ''; filter(); q.focus(); });
+  filter();
 })();
