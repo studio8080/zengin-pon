@@ -49,6 +49,7 @@ const PAGES = [
   { file: 'accessibility.html', url: '/accessibility.html', trail: [['アクセシビリティ', '/accessibility.html']], sitemap: '0.3' },
   { file: 'free-tools/index.html', url: '/free-tools/', trail: [['無料ツール', '/free-tools/']], sitemap: '0.8' },
   { file: 'free-tools/yucho.html', url: '/free-tools/yucho.html', trail: [['無料ツール', '/free-tools/'], ['ゆうちょ 記号番号の変換', '/free-tools/yucho.html']], sitemap: '0.9' },
+  { file: 'free-tools/transfer-calendar.html', url: '/free-tools/transfer-calendar.html', trail: [['無料ツール', '/free-tools/'], ['振込の手続き期限', '/free-tools/transfer-calendar.html']], sitemap: '0.8', noAnalytics: true },
   { file: 'free-tools/kana.html', url: '/free-tools/kana.html', trail: [['無料ツール', '/free-tools/'], ['口座名義のカナ変換', '/free-tools/kana.html']], sitemap: '0.9' },
   { file: 'terms.html', url: '/terms.html', trail: [['利用規約', '/terms.html']], noindex: true },
   { file: 'privacy.html', url: '/privacy.html', trail: [['プライバシーポリシー', '/privacy.html']], noindex: true },
@@ -84,10 +85,10 @@ function stamp(html, page) {
   const lds = [];
   if (page.trail) lds.push(T.breadcrumbLd(page.trail));
   if (page.extraLd) lds.push(...page.extraLd());
-  html = html.replace(blockRe('head'), block('head', T.headCommon({ title, description, path: page.url, type: page.type, noindex: page.noindex })));
+  html = html.replace(blockRe('head'), block('head', T.headCommon({ title, description, path: page.url, type: page.type, noindex: page.noindex, noAnalytics: page.noAnalytics })));
   html = html.replace(blockRe('ld'), block('ld', lds.map(T.ld).join('\n')));
   html = html.replace(blockRe('header'), block('header', `${T.header(page.url)}\n${T.breadcrumbHtml(page.trail)}\n<span id="main" tabindex="-1"></span>`));
-  html = html.replace(blockRe('footer'), block('footer', T.footer({ path: page.url, title, share: !page.noindex })));
+  html = html.replace(blockRe('footer'), block('footer', T.footer({ path: page.url, title, share: !page.noindex && !page.noAnalytics })));
   return html;
 }
 

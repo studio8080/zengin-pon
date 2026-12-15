@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>振込の手続き期限をカレンダーに登録｜全銀ポン</title>
+<meta name="description" content="相手先への入金予定日と振込手続きの期限を分けて、期限の通知付きカレンダーファイルを端末内で作成します。">
+<link rel="canonical" href="https://zenginpon.kokokikaku.com/free-tools/transfer-calendar.html">
+<!-- site:head -->
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#14305c">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:site_name" content="全銀ポン">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="振込の手続き期限をカレンダーに登録｜全銀ポン">
+<meta property="og:description" content="相手先への入金予定日と振込手続きの期限を分けて、期限の通知付きカレンダーファイルを端末内で作成します。">
+<meta property="og:url" content="https://zenginpon.kokokikaku.com/free-tools/transfer-calendar.html">
+<meta property="og:image" content="https://zenginpon.kokokikaku.com/assets/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="全銀ポン — Excelの振込一覧を、全銀フォーマットに変換">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="振込の手続き期限をカレンダーに登録｜全銀ポン">
+<meta name="twitter:description" content="相手先への入金予定日と振込手続きの期限を分けて、期限の通知付きカレンダーファイルを端末内で作成します。">
+<meta name="twitter:image" content="https://zenginpon.kokokikaku.com/assets/ogp.png">
+<!-- /site:head -->
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/free-tools/transfer-calendar.css">
+<!-- site:ld -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://zenginpon.kokokikaku.com/"},{"@type":"ListItem","position":2,"name":"無料ツール","item":"https://zenginpon.kokokikaku.com/free-tools/"},{"@type":"ListItem","position":3,"name":"振込の手続き期限","item":"https://zenginpon.kokokikaku.com/free-tools/transfer-calendar.html"}]}</script>
+<!-- /site:ld -->
+<script defer src="/src/transfer-calendar.js"></script>
+</head>
+<body>
+<!-- site:header -->
+<a class="skip-link" href="#main">本文へ移動</a>
+<header class="site-head">
+  <div class="wrap in">
+    <a class="brand" href="/"><img class="logo" src="/assets/logo-96.png" width="38" height="38" alt=""><span><b>全銀ポン</b><small>全銀フォーマット変換ツール</small></span></a>
+    <button class="nav-toggle" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="site-nav">☰</button>
+    <nav class="nav" id="site-nav" aria-label="サイト内メニュー">
+      <a href="/guide.html">使い方</a>
+      <a href="/zengin-format.html">全銀フォーマットとは</a>
+      <a href="/free-tools/" class="is-current" aria-current="page">無料ツール</a>
+      <a href="/pricing.html">料金</a>
+      <a href="/security.html">安心・安全</a>
+      <a href="/faq.html">よくある質問</a>
+      <a class="cta" href="/#tool">無料で変換する</a>
+    </nav>
+  </div>
+</header>
+<nav class="crumbs wrap" aria-label="現在位置"><ol><li><a href="/">ホーム</a></li><li><a href="/free-tools/">無料ツール</a></li><li aria-current="page">振込の手続き期限</li></ol></nav>
+<span id="main" tabindex="-1"></span>
+<!-- /site:header -->
+<main class="wrap doc calendar-page">
+  <h1>振込の手続き期限をカレンダーに登録</h1>
+  <div class="callout ok answer"><p>相手先への入金予定日と、振込手続きを済ませる期限は別です。ここでは振込手続き期限をカレンダー用ファイル（.ics）に書き出します。</p></div>
+  <p id="bankCheck">期限は銀行の取扱日・締切・承認手順を確認し、ご自身で入力してください。銀行ごとの締切は自動では決まりません。このツールは振込や着金を実行・確認しません。</p>
+  <form id="transferCalendar" class="calendar-form" novalidate aria-describedby="bankCheck calendarStatus">
+    <label for="arrivalDate">相手先への入金予定日</label>
+    <input id="arrivalDate" name="arrivalDate" type="date" min="2000-01-01" required aria-describedby="arrivalHint">
+    <p id="arrivalHint">期限と前後しないかの確認用です。カレンダーファイルには入りません。</p>
+    <fieldset>
+      <legend>振込手続き期限（日本時間 JST）</legend>
+      <div class="calendar-split">
+        <div><label for="deadlineDate">日付</label><input id="deadlineDate" name="deadlineDate" type="date" min="2000-01-01" required></div>
+        <div><label for="deadlineTime">時刻</label><input id="deadlineTime" name="deadlineTime" type="time" step="60" required></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>通知</legend>
+      <label class="calendar-check"><input id="notify" name="notify" type="checkbox" checked> 振込手続き期限の前に通知する</label>
+      <div class="calendar-split">
+        <div><label for="amount">通知までの間隔</label><input id="amount" name="amount" type="number" min="1" max="30" step="1" value="1"></div>
+        <div><label for="unit">単位</label><select id="unit" name="unit"><option value="days">日前</option><option value="hours">時間前</option></select></div>
+      </div>
+    </fieldset>
+    <div class="callout" id="calendarPreview" aria-live="polite">入力後に、登録する期限と通知時刻を確認できます。</div>
+    <p class="calendar-status" id="calendarStatus" aria-live="polite"></p>
+    <button class="btn primary" id="calendarDownload" type="submit" disabled>カレンダーファイルを作成（.ics）</button>
+  </form>
+  <noscript><p>.icsの作成にはJavaScriptが必要です。このページは振込を実行しません。</p></noscript>
+  <h2>取り込んだ後に確認すること</h2>
+  <ol>
+    <li>普段使うカレンダーで.icsを開くか、カレンダーの「インポート」から読み込みます。</li>
+    <li>「振込期日の確認」の日時と通知時刻を確認してください。通知の取り込み方はアプリごとに異なります。反映されない場合はカレンダーで通知を設定してください。</li>
+    <li>後からこの画面で日付を変えても、取り込み済みの予定は更新されません。再取り込みの前に、カレンダーの元の予定を変更または削除してください。</li>
+  </ol>
+  <p>入力はこのページでのみ処理し、保存・送信しません。.icsには汎用の予定名、期限、選んだ通知のみを含め、入金予定日、口座番号、金額、相手先の名前は含めません。取り込み後の共有範囲は、使うカレンダーの設定をご確認ください。</p>
+  <p><a href="/#tool">全銀ポンの振込データ作成へ戻る</a></p>
+</main>
+<!-- site:footer -->
+<footer class="site-foot">
+  <div class="wrap in">
+    <div>
+      <h2 class="foot-h">全銀ポン</h2>
+      <p>給与振込・総合振込の Excel／CSV／PDF を、ネットバンキングに取り込める全銀フォーマットへ。データはブラウザの中だけで処理します。</p>
+      <p class="made-by">企画・開発・運営：<a href="https://kokokikaku.com/" rel="noopener">ここ企画</a>（<a href="/about.html">運営者情報</a>）</p>
+      <p class="made-by">ここ企画のほかの道具：<a href="https://misefits.kokokikaku.com/" rel="noopener">MiseFits（店舗レイアウト）</a>・<a href="https://menufits.kokokikaku.com/" rel="noopener">MenuFits（メニュー表）</a></p>
+    </div>
+    <div>
+      <h2 class="foot-h">使う</h2>
+      <a href="/#tool">全銀フォーマットに変換する</a>
+      <a href="/guide.html">使い方・銀行別の取込方法</a>
+      <a href="/pricing.html">料金プラン</a>
+      <a href="/faq.html">よくある質問</a>
+      <a href="/updates.html">更新情報・お知らせ</a>
+    </div>
+    <div>
+      <h2 class="foot-h">調べる・無料ツール</h2>
+      <a href="/zengin-format.html">全銀フォーマットとは（仕様の解説）</a>
+      <a href="/banks/">銀行コード・支店コード検索</a>
+      <a href="/free-tools/yucho.html">ゆうちょ 記号番号の変換</a>
+      <a href="/free-tools/kana.html">口座名義のカナ変換・法人略語</a>
+    </div>
+    <div>
+      <h2 class="foot-h">安心・規約</h2>
+      <a href="/security.html">セキュリティとデータの扱い</a>
+      <a href="/legal.html">法令上の位置づけ</a>
+      <a href="/terms.html">利用規約</a>
+      <a href="/privacy.html">プライバシーポリシー</a>
+      <a href="/tokushoho.html">特定商取引法に基づく表記</a>
+      <a href="/accessibility.html">アクセシビリティ</a>
+      <a href="/about.html">運営者情報・お問い合わせ</a>
+    </div>
+  </div>
+  <div class="wrap copy">© ここ企画 — 本サービスは振込データ（ファイル）の作成のみを行い、送金は行いません。振込内容の最終確認はご自身のネットバンキングで行ってください。</div>
+</footer>
+<!-- /site:footer -->
+</body>
+</html>

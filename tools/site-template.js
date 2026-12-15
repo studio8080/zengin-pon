@@ -112,7 +112,7 @@ function footer(opts = {}) {
  * <head> の共通部（アイコン・OGP・Twitterカード・参照元ポリシー）。
  * title と description と canonical は各ページに手書きで残す（ページごとに考えて書くものなので）。
  */
-function headCommon({ title, description, path, type, noindex }) {
+function headCommon({ title, description, path, type, noindex, noAnalytics }) {
   const url = SITE + path;
   const lines = [
     '<link rel="icon" href="/favicon.ico" sizes="32x32">',
@@ -122,7 +122,7 @@ function headCommon({ title, description, path, type, noindex }) {
     '<meta name="theme-color" content="#14305c">',
     '<meta name="referrer" content="strict-origin-when-cross-origin">',
     '<meta name="format-detection" content="telephone=no">',
-    '<script defer src="/analytics.js"></script>',
+    ...(!noAnalytics ? ['<script defer src="/analytics.js"></script>'] : []),
   ];
   if (!noindex) {
     lines.push(
