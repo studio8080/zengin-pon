@@ -98,6 +98,19 @@ h3 { font-size: 17px; margin: 0 0 6px; }
 .up-tag.imp { background: #e8f0fb; color: #14305c; }
 .up-tag.info { background: #f1f1ee; color: #555; }
 @media (max-width: 600px) { .notice-bar .in { gap: 8px; } .notice-bar p { flex-basis: 100%; } }
+.release-history { margin-block: 4px; text-align: right; font-size: 13px; }
+.release-history a { display: inline-block; padding: 8px 0; }
+.release-notice { border: 1px solid #f1d48a; border-top: 0; }
+.tool .release-notice .in { width: auto; max-width: none; margin: 0; }
+.release-notice .in { gap: 8px 12px; padding: 10px 18px; }
+.release-notice-actions { flex: 1 0 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.release-notice .notice-link, .release-notice .notice-dismiss { display: inline-flex; align-items: center; min-height: 44px; }
+.release-notice .notice-dismiss { margin-left: auto; }
+.release-notice [hidden] { display: none; }
+.tool-head .tool-settings { flex-wrap: wrap; }
+#toolUpdatesLink { display: inline-flex; align-items: center; }
+.release-notice a:focus-visible, .release-notice button:focus-visible, #toolUpdatesLink:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (max-width: 600px) { .release-notice .in { padding-inline: 12px; } .release-notice .notice-dismiss { margin-left: 0; } }
 /* ページの共有欄 */
 .site-sns-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 18px; padding-bottom: 18px; border-top: 1px solid var(--line); font-size: 14px; }
 .site-sns-share__label { font-weight: 700; color: var(--muted); margin-right: 4px; }
