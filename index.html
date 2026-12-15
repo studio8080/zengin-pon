@@ -62,14 +62,22 @@
 
 <span id="main" tabindex="-1"></span>
 <!-- /site:header -->
-<!-- ===== お知らせ（最新の重要な更新。更新のたびに updates.html と合わせて書き換える） ===== -->
-<aside class="notice-bar" aria-label="お知らせ">
+
+<div id="homeReleaseNoticeSlot">
+<!-- 更新内容と data-notice-version は、公開時に updates.html と一緒に更新する。 -->
+<aside id="releaseNotice" class="notice-bar release-notice" aria-label="お知らせ（全銀ポンの更新通知）" data-notice-version="2026-12-15-calendar-bank-mergers" hidden>
   <div class="wrap in">
-    <span class="notice-tag">お知らせ</span>
-    <p><time datetime="2026-12-10">12/10</time> <strong>ゆうちょの通帳番号が7桁以下の場合の変換</strong>を修正しました。該当する振込ファイルは、銀行へ送る前に作り直し、口座番号を確認してください。</p>
-    <a class="notice-link" href="/updates.html#2026-12-10">更新情報を見る<span aria-hidden="true"> →</span></a>
+    <span class="notice-tag">更新のお知らせ</span>
+    <p><time datetime="2026-12-15">12/15</time> 振込手続きの期限をカレンダーに登録できるようになり、合併後の店番の確認案内を追加しました。</p>
+    <div class="release-notice-actions">
+      <a class="notice-link" href="/updates.html#2026-12-15-calendar">カレンダーの変更</a>
+      <a class="notice-link" href="/updates.html#2026-12-15-bank-mergers">店番案内の変更</a>
+      <button id="releaseNoticeDismiss" class="btn notice-dismiss" type="button" aria-label="今回の更新通知を閉じる" hidden>通知を閉じる</button>
+    </div>
   </div>
 </aside>
+</div>
+<p class="wrap release-history"><a href="/updates.html">更新情報・お知らせ</a></p>
 <!-- ===== HERO ===== -->
 <section class="hero hero-scene">
   <div class="hero-panel">
@@ -106,11 +114,15 @@
   <div class="tool-utility">
     <span class="badge-lock">🔒 振込データは送信しません</span>
     <div class="tool-settings">
+    <a id="toolUpdatesLink" class="btn mini" href="/updates.html">更新情報・お知らせ</a>
     <button id="proBtn" class="btn mini pro-key" type="button" title="メールで届いたライセンスキーを入力します">⭐ Pro のキーを入力</button>
     <button id="settingsBtn" class="btn mini" type="button" title="バックアップ・設定の削除">⚙ 設定</button>
     </div>
   </div>
 </div>
+
+<div id="toolReleaseNoticeSlot"></div>
+<script src="/src/release-notice.js?v=20261215"></script>
 
 <dialog id="proDialog" class="dlg">
   <form method="dialog">

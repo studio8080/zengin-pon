@@ -25,7 +25,7 @@ jobs:
           node test/sign.test.js
           node test/robust.test.js
           node test/dict.test.js
-          node --test test/banks.test.js
+          node --test test/banks.test.js test/release-notice.test.js
           node test/analytics.test.js
           node --test test/transfer-calendar.test.js
           node --test test/revenue.test.js
