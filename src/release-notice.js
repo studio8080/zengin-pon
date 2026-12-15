@@ -43,7 +43,10 @@
     recordIfVisible();
     notice.hidden = true;
     stopWatching();
-    if (focusWasOnDismiss) document.getElementById('toolUpdatesLink')?.focus({ preventScroll: true });
+    if (focusWasOnDismiss) {
+      const historyLinkId = notice.parentElement === toolSlot ? 'toolUpdatesLink' : 'homeUpdatesLink';
+      document.getElementById(historyLinkId)?.focus({ preventScroll: true });
+    }
   });
   dismiss.hidden = false;
   notice.hidden = false;
