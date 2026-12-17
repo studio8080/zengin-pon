@@ -33,6 +33,7 @@ function kindOf(code) {
   return '農協・漁協など';
 }
 function fullName(code, name) {
+  if (code === '1611' && name === '京都中央信金') return '京都中央信用金庫';
   const k = kindOf(code);
   if (k === '銀行') return /銀行$/.test(name) ? name : `${name}銀行`;
   if (k === '信用金庫') return /信用金庫$/.test(name) ? name : `${name}信用金庫`;
@@ -173,7 +174,7 @@ writeJaArchive();
 const groups = {};
 for (const code of Object.keys(banks).sort()) { const k = kindOf(code); (groups[k] = groups[k] || []).push(code); }
 const groupHtml = Object.entries(groups).map(([k, codes]) => `<h2 id="${esc(k)}">${esc(k)}（${codes.length}）</h2>
-<ul class="banklist">${codes.map((c) => `<li data-s="${esc(c + ' ' + fullName(c, banks[c][0]) + ' ' + banks[c][1])}"><a href="${c}.html"><span class="mono">${c}</span> ${esc(fullName(c, banks[c][0]).normalize('NFKC'))}${c === oldJaCode ? '（合併前・確認用）' : ''}</a></li>`).join('')}</ul>`).join('\n');
+<ul class="banklist">${codes.map((c) => `<li data-s="${esc(c + ' ' + fullName(c, banks[c][0]) + ' ' + banks[c][1] + (c === '1611' && banks[c][0] === '京都中央信金' ? ' ' + banks[c][0] : ''))}"><a href="${c}.html"><span class="mono">${c}</span> ${esc(fullName(c, banks[c][0]).normalize('NFKC'))}${c === oldJaCode ? '（合併前・確認用）' : ''}</a></li>`).join('')}</ul>`).join('\n');
 const indexBody = `<article class="article" style="max-width:960px">
   <h1>銀行コード・支店コード検索</h1>
   <p class="updated">全国 ${Object.keys(banks).length} 金融機関・${branchTotal.toLocaleString()} 支店。${version} 版の全銀協公開データに基づく</p>
