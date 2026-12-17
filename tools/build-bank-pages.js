@@ -138,7 +138,12 @@ for (const code of Object.keys(banks).sort()) {
     <p>一覧未掲載: ${missingNiigata.map(([bc,n]) => `${n}支店（${bc}）`).join('、')}。寺尾中央（054）と寺尾（028）は別の支店です。</p>
     <p>振込前に受取人と<a href="${niigataStoreUrl}">新潟縣信用組合の公式店舗一覧</a>で、金融機関コード・店番の両方をご確認ください。全銀ポンが自動で置き換えることはありません。</p>
   </aside>` : '';
-  const rows = list.map((bc) => `<tr><td class="mono">${bc}</td><td>${esc(branches[bc][0])}</td><td>${esc(branches[bc][1])}</td></tr>`).join('\n');
+  // Display-only correction; keep the dictionary and transfer data unchanged.
+  const branchName = (bc) => code === '1242' && bc === '014' && ['羽黒', '桜川'].includes(branches[bc][0])
+    ? '桜川支店（旧：羽黒支店）' : branches[bc][0];
+  const branchKana = (bc) => code === '1242' && bc === '014' && ['羽黒', '桜川'].includes(branches[bc][0])
+    ? 'サクラガワ（旧：ハグロ）' : branches[bc][1];
+  const rows = list.map((bc) => `<tr><td class="mono">${bc}</td><td>${esc(branchName(bc))}</td><td>${esc(branchKana(bc))}</td></tr>`).join('\n');
   const body = `<article class="article">
   <h1>${esc(dn)}の銀行コード・支店コード一覧${isLegacy2356 ? "（合併前）" : ""}</h1>
   <p class="updated">金融機関コード <strong class="mono">${code}</strong>${dn !== fn ? ` ／ 正式名: ${esc(fn)}` : ''} ／ カナ: ${esc(kana)} ／ ${list.length} 支店 ／ ${version} 版の全銀協公開データに基づく</p>
@@ -148,7 +153,7 @@ for (const code of Object.keys(banks).sort()) {
   <p id="search-help" class="hint">支店名の一部・ひらがな・カナ・3桁の支店コードで検索できます。全角・半角のどちらでも入力できます。</p>
   <p><span id="search-count" role="status" aria-live="polite" aria-atomic="true">${list.length}支店を表示</span> <button id="search-reset" type="button" hidden>絞り込みを解除</button></p>
   <p id="search-empty" class="callout" hidden>一致する支店がありません。支店名の一部か、3桁の支店コードでお試しください。${missingNiigata.length ? `この一覧に出ない支店は<a href="${niigataStoreUrl}">公式店舗一覧</a>で確認してください。` : '掲載データの範囲での検索のため、見つからない場合は金融機関の公式案内をご確認ください。'}</p>
-  <div class="tablewrap"><table id="t"><thead><tr><th>支店コード</th><th>支店名</th><th>カナ</th></tr></thead><tbody>
+${code === '1242' && branches['014'] && ['羽黒', '桜川'].includes(branches['014'][0]) ? '  <p class="callout">支店コード014は、2026年10月5日に羽黒支店から桜川支店へ改称しました。結城信用金庫による旧名宛ての入金対応は2026年12月31日までです。振込先には桜川支店をご指定ください。<a href="https://www.shinkin.co.jp/yuki/topics/200200/documents/200200F.pdf">結城信用金庫の公式案内（PDF）</a></p>\n' : ''}  <div class="tablewrap"><table id="t"><thead><tr><th>支店コード</th><th>支店名</th><th>カナ</th></tr></thead><tbody>
 ${rows}
   </tbody></table></div>` : '<p class="callout">この版には支店情報がありません。支店名と支店コードは金融機関の公式案内でご確認ください。</p>'}
   <p><a href="/banks/">別の金融機関を探す</a> ／ <a href="/guide.html">振込用のExcelを準備する</a></p>${isLegacy2356 ? '' : `\n  ${cta}`}
