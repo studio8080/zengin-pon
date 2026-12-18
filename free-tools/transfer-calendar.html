@@ -36,6 +36,8 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://zenginpon.kokokikaku.com/"},{"@type":"ListItem","position":2,"name":"無料ツール","item":"https://zenginpon.kokokikaku.com/free-tools/"},{"@type":"ListItem","position":3,"name":"振込の手続き期限","item":"https://zenginpon.kokokikaku.com/free-tools/transfer-calendar.html"}]}</script>
 <!-- /site:ld -->
 <script defer src="/src/transfer-calendar.js"></script>
+<script defer src="/src/transfer-plans.js"></script>
+<script defer src="/src/transfer-plans-ui.js"></script>
 </head>
 <body>
 <!-- site:header -->
@@ -92,8 +94,25 @@
     <li>「振込期日の確認」の日時と通知時刻を確認してください。通知の取り込み方はアプリごとに異なります。特に4週間を超える通知（29・30日前など）は、取り込んだ予定で設定を確認してください。カレンダーで同じ通知を設定できない場合は、知らせてほしい日時に別の予定を登録してください。</li>
     <li>後からこの画面で日付を変えても、取り込み済みの予定は更新されません。再取り込みの前に、カレンダーの元の予定を変更または削除してください。</li>
   </ol>
-  <p>入力はこのページでのみ処理し、保存・送信しません。.icsには汎用の予定名、期限、選んだ通知のみを含め、入金予定日、口座番号、金額、相手先の名前は含めません。取り込み後の共有範囲は、使うカレンダーの設定をご確認ください。</p>
+  <p>カレンダーファイル作成欄の入力はこのページ内で処理し、サイト側では保存・送信しません。下の予定リストに保存する場合は、別途ご自身で入力して保存してください。.icsには汎用の予定名、期限、選んだ通知のみを含め、入金予定日、口座番号、金額、相手先の名前は含めません。取り込み後の共有範囲は、使うカレンダーの設定をご確認ください。</p>
   <p><a href="/#tool">全銀ポンの振込データ作成へ戻る</a></p>
+<details id="transfer-plans">
+  <summary>この端末の振込予定リスト</summary>
+  <p>日付・時刻（日本時間）、アラームの早さ、手入力の状態だけ、このブラウザーに保存します。銀行名・口座・金額は保存しません。共有端末では使わないか、利用後に予定を消去してください。このリストは通知せず、振込やカレンダー予定の変更もしません。</p>
+  <p id="plans-feedback" role="status">予定リストが読み込まれていない場合、予定は保存できません。上のカレンダーファイル（.ics）は作成できます。</p>
+  <fieldset id="plans-write">
+    <legend>予定を追加</legend>
+    <label>振込手続き期限 <input id="plans-deadline" type="datetime-local" required></label>
+    <label>入金予定日・時刻 <input id="plans-receipt" type="datetime-local" required></label>
+    <label>アラームの早さ（時間。1日＝24） <input id="plans-lead" type="number" min="0" max="744" step="1" value="24" required></label>
+    <button type="button" id="plans-add" disabled>この端末に保存</button>
+    <label>複製先の入金予定月 <input id="plans-month" type="month" required></label>
+    <button type="button" id="plans-copy" disabled>その前月分を下書きにする</button>
+  </fieldset>
+  <div id="plans-drafts"></div>
+  <ol id="plans-list"></ol>
+  <button type="button" id="plans-clear" disabled>この端末の振込予定をすべて消す</button>
+</details>
 </main>
 <!-- site:footer -->
 <footer class="site-foot">
