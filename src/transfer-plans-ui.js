@@ -6,7 +6,18 @@
   const feedback = message => { by('plans-feedback').textContent = message; };
   const statuses = { pending:'未手続き', submitted:'手続き済み', received:'着金確認済み' };
   const showDate = date => date.replace('T', ' ');
-  let storage, plans = [];
+  let store, raw = null, plans = [], busy = false, readable = false;
+  const unavailable = '安全な保存領域を使えないため、予定リストは閲覧のみです。.icsファイルは引き続き作成できます。';
+  const writable = () => !!store;
+  function read(rawValue) {
+    raw = rawValue;
+    try { plans = p.decode(raw); readable = true; }
+    catch { plans = []; readable = false; }
+    by('plans-add').disabled = !writable() || !readable;
+    by('plans-copy').disabled = !readable;
+    by('plans-clear').disabled = !writable();
+    render();
+  }
   function node(tag, message) {
     const el = document.createElement(tag);
     if (message) el.textContent = message;
@@ -29,27 +40,40 @@
         const option = node('option',statuses[state]); option.value = state; option.selected = state === plan.status;
         select.append(option);
       }
-      select.addEventListener('change', () => {
-        if (!write(plans.map((entry, index) => index === i ? {...entry,status:select.value} : entry))) select.value=plan.status;
+      select.disabled = !writable();
+      select.addEventListener('change', async () => {
+        if (!await write(plans.map((entry, index) => index === i ? {...entry,status:select.value} : entry))) select.value=plan.status;
       });
       field.append(select);
-      li.append(date,field,button('この予定を消す', () => {
-        if (window.confirm('この端末だけで、この振込予定を消しますか？')) write(plans.filter((_, index) => index !== i));
-      }));
+      const remove = button('この予定を消す', () => {
+        if (!busy && window.confirm('この端末だけで、この振込予定を消しますか？')) void write(plans.filter((_, index) => index !== i));
+      });
+      remove.disabled = !writable();
+      li.append(date, field, remove);
       listing.append(li);
     });
   }
-  function write(next) {
+  async function write(next, clear = false) {
+    if (busy) return false; // second click in this tab cannot enqueue another write
+    if (!writable()) { feedback(unavailable); return false; }
+    busy = true;
     try {
-      p.save(storage,next);
-      plans = p.sorted(next);
-      render();
-      feedback('この端末で保存しました。');
+      const result = await store.commit(raw, next, clear);
+      if (result.reason === 'stale') {
+        read(result.raw);
+        feedback(readable
+          ? '別のタブで予定が更新されたため、この操作は保存していません。最新の一覧を表示しました。内容を確認してから、もう一度操作してください。'
+          : '別のタブで保存内容が変わり、読み込めませんでした。この操作は保存していません。');
+        return false;
+      }
+      if (!result.ok) {
+        feedback(result.reason === 'unsupported' ? unavailable : '保存できませんでした。ブラウザーの保存設定と空き容量を確認してください。');
+        return false;
+      }
+      read(result.raw);
+      feedback(clear ? 'この端末の振込予定を消しました。' : 'この端末で保存しました。');
       return true;
-    } catch {
-      feedback('保存できませんでした。ブラウザーの保存設定と空き容量を確認してください。');
-      return false;
-    }
+    } catch { feedback('保存できませんでした。以前の保存内容は保持しています。'); return false; } finally { busy = false; }
   }
   function showDraft(draft) {
     const box = node('fieldset');
@@ -63,28 +87,46 @@
     const deadline = newField('新しい振込手続き期限','datetime-local');
     const receipt = newField('新しい入金予定日・時刻','datetime-local');
     const review = newField('対象の日時・銀行の受付時間・休日を確認した','checkbox');
-    box.append(button('確認して予定を保存', () => {
+    const confirmButton = button('確認して予定を保存', async () => {
       if (!deadline.reportValidity() || !receipt.reportValidity() || !review.reportValidity()) return;
       try {
         const plan = p.confirmDraft(draft,{deadline:deadline.value,receipt:receipt.value,reviewed:review.checked});
-        if (write([...plans,plan])) box.remove();
+        if (await write([...plans,plan])) box.remove();
       } catch {
         feedback('入金予定は複製先の月にし、振込手続き期限が後にならないよう確認してください。');
       }
-    }), button('下書きを破棄', () => box.remove()));
+    });
+    confirmButton.disabled = !writable();
+    box.append(confirmButton, button('下書きを破棄', () => { if (!busy) box.remove(); }));
     drafts.append(box);
   }
-  try { storage = window.localStorage; plans = p.load(storage); render(); }
-  catch {
-    by('plans-write').disabled = true;
-    by('plans-clear').disabled = !storage;
-    feedback('この端末の予定を読み込めません。保存設定を確認してください。保存内容を消す場合は下の消去ボタンを使えます。');
+  async function initialize() {
+    by('plans-add').disabled = true;
+    by('plans-copy').disabled = true;
+    by('plans-clear').disabled = true;
+    try {
+      const legacy = window.localStorage.getItem(p.key);
+      if (legacy !== null) {
+        read(legacy);
+        feedback(readable
+          ? '旧形式の保存予定は変更せず、閲覧のみ表示しています。.icsファイルは引き続き作成できます。'
+          : '旧形式の保存予定を読み込めません。保存内容は変更していません。');
+        return;
+      }
+    } catch { read(null); feedback(unavailable); return; }
+    try {
+      store = await p.openStore(window.indexedDB);
+      read(await store.read());
+      if (!readable) feedback('保存した予定を読み込めません。保存内容は変更していません。');
+      else feedback('');
+    } catch { store = null; read(null); feedback(unavailable); }
   }
-  by('plans-add').addEventListener('click', () => {
+  void initialize();
+  by('plans-add').addEventListener('click', async () => {
     const deadline=by('plans-deadline'),receipt=by('plans-receipt'),lead=by('plans-lead');
     if (!deadline.reportValidity() || !receipt.reportValidity() || !lead.reportValidity()) return;
     try {
-      if (write([...plans,p.plan({deadline:deadline.value,receipt:receipt.value,leadHours:lead.valueAsNumber})])) {
+      if (await write([...plans,p.plan({deadline:deadline.value,receipt:receipt.value,leadHours:lead.valueAsNumber})])) {
         deadline.value=''; receipt.value='';
       }
     } catch { feedback('手続き期限・入金予定の日時とアラームの早さを確認してください。'); }
@@ -99,12 +141,8 @@
       feedback(copies.length ? '下書きはまだ保存されていません。新しい日時を入力してください。' : '指定月の前月に入金予定がある保存済みの予定はありません。');
     } catch { feedback('複製先の入金予定月を確認してください。'); }
   });
-  by('plans-clear').addEventListener('click', () => {
-    if (!window.confirm('このブラウザーに保存した振込予定と表示中の下書きだけをすべて消しますか？')) return;
-    try {
-      storage.removeItem(p.key);
-      plans=[]; drafts.replaceChildren(); render(); by('plans-write').disabled=false;
-      feedback('この端末の振込予定を消しました。');
-    } catch { feedback('消去できませんでした。ブラウザーの保存設定を確認してください。'); }
+  by('plans-clear').addEventListener('click', async () => {
+    if (busy || !window.confirm('このブラウザーに保存した振込予定と表示中の下書きだけをすべて消しますか？')) return;
+    if (await write([], true)) drafts.replaceChildren();
   });
 })();

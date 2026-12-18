@@ -8,7 +8,7 @@ test('allowlist drops all metadata; sorts by procedure deadline; persistence onl
   const m = new Map();
   const storage = {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};
   assert.deepEqual(p.load(storage),[]);
-  p.save(storage,[{...feb,bank:'private',amount:100,account:'private',name:'private'},dec]);
+  storage.setItem(p.key, JSON.stringify(p.sorted([{...feb,bank:'private',amount:100,account:'private',name:'private'},dec])));
   assert.deepEqual(p.load(storage),[dec,feb]);
   assert.ok(!m.get(p.key).includes('private'));
   assert.equal(p.plan({...dec,status:'received'}).status,'received');
@@ -35,4 +35,18 @@ test('Jan 31 does not silently shift or clamp into February',()=>{
   assert.equal(draft.receipt,'');
   assert.throws(()=>p.confirmDraft(draft,{deadline:jan.deadline,receipt:'2027-02-31T15:00',reviewed:true}));
   assert.throws(()=>p.duplicatePrevious([],'2027-13'));
+});
+
+test('missing or rejected IndexedDB fails without changing the existing localStorage reader', async()=>{
+  const saved=JSON.stringify([dec]); const legacy={getItem:()=>saved};
+  await assert.rejects(p.openStore(null), /Storage unavailable/);
+  const fake={open(){const req={};queueMicrotask(()=>req.onerror());return req}};
+  await assert.rejects(p.openStore(fake), /Storage unavailable/);
+  assert.deepEqual(p.load(legacy),[dec]);
+});
+test('aborted IndexedDB write never reports success before transaction completion', async()=>{
+  let puts=0; const db={transaction(name,mode){assert.equal(mode,'readwrite');const txn={objectStore(){return {get(){const r={result:null};queueMicrotask(()=>r.onsuccess());return r},put(){puts++;queueMicrotask(()=>txn.onabort())}}}};return txn}};
+  const fake={open(){const request={result:db};queueMicrotask(()=>request.onsuccess());return request}};
+  const store=await p.openStore(fake);
+  await assert.rejects(store.commit(null,[dec]),/Storage write aborted/);assert.equal(puts,1);
 });

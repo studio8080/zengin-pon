@@ -33,6 +33,10 @@ function kindOf(code) {
   return '農協・漁協など';
 }
 function fullName(code, name) {
+  if (code === '1611' && name === '京都中央信金') return '京都中央信用金庫';
+  if (code === '1610' && name === '京都信金') return '京都信用金庫';
+  if (code === '1242' && name === '結城信金') return '結城信用金庫';
+  if (code === '1105' && name === '青い森信金') return '青い森信用金庫';
   const k = kindOf(code);
   if (k === '銀行') return /銀行$/.test(name) ? name : `${name}銀行`;
   if (k === '信用金庫') return /信用金庫$/.test(name) ? name : `${name}信用金庫`;
@@ -80,6 +84,41 @@ const mergerNotice2356 = `<div class="callout">
     <p><a href="https://lfb.mof.go.jp/kantou/kinyuu/kinyu/pagekt_cnt_20261120001.html">関東財務局の合併認可</a> ／ <a href="https://www.niigata-kenshin.co.jp/uploads/20261124_gappei.pdf">新潟縣信用組合のお知らせ（PDF）</a> ／ <a href="/updates.html">全銀ポンの再照合・既存ファイルの注意事項</a></p>
   </div>`;
 
+const officialNiigataBranches = {
+  '051': '内野', '052': '大野', '053': '赤塚', '054': '寺尾中央', '055': '酒屋',
+};
+const niigataStoreUrl = 'https://www.niigata-kenshin.co.jp/tenpo/';
+const jaCrosswalkUrl = 'https://www.ja-atsugi.or.jp/resources/images/info/important/notification20261001_ja-kenouaikawa_02.pdf';
+const oldJaCode = '5153';
+
+function writeJaArchive() {
+  const urlPath = '/banks/5153.html';
+  const rows = [['中津', '002', '016'], ['高峰', '004', '017'], ['半原', '005', '018']]
+    .map(([name, oldCode, newCode]) => `<tr><th scope="row">${name}</th><td class="mono">${oldCode}</td><td class="mono">${newCode}</td></tr>`).join('\n');
+  fs.writeFileSync(path.join(outDir, '5153.html'), page({
+    title: 'JA県央愛川（5153）の旧銀行コード・支店コード｜合併前の確認用｜全銀ポン',
+    description: 'JA県央愛川（5153）は2026年11月1日にJAあつぎ（5152）へ合併。合併前のコードは確認用です。振込前に金融機関コード・店番の両方を確認してください。',
+    canonical: SITE + urlPath,
+    urlPath,
+    trail: [['無料ツール','/free-tools/'], ['銀行コード・支店コード検索','/banks/'], ['JA県央愛川（合併前）', urlPath]],
+    body: `<article class="article">
+  <h1>JA県央愛川（5153）の旧銀行コード・支店コード（合併前）</h1>
+  <aside class="callout" aria-label="合併後の振込先の確認">
+    <p><strong>合併前の確認用です。旧コードを振込先として案内するページではありません。</strong></p>
+    <p>JA県央愛川（5153）は2026年11月1日にJAあつぎ（5152）へ合併しました。振込前に、受取人とJAの公式案内で<strong>金融機関コードと店番の両方</strong>を確認してください。</p>
+    <p>たとえば旧5153／中津002は新5152／中津016です。銀行コードだけを5152に変えると、002は別の支店（依知）になります。</p>
+  </aside>
+  <h2>JA公式に掲載された店番の対照</h2>
+  <div class="tablewrap"><table><thead><tr><th scope="col">支店</th><th scope="col">旧5153の店番</th><th scope="col">新5152の店番</th></tr></thead><tbody>
+${rows}
+  </tbody></table></div>
+  <p>旧001（本所）は公式対照表に記載がないため、移行先を案内していません。</p>
+  <p>2027年1月29日までは、JAが旧コードで受け付けた振込を読み替える案内です。振込元の金融機関での受付を保証するものではありません。</p>
+  <p><a href="${jaCrosswalkUrl}#page=3">JA公式の合併・店番対照表（PDF）</a> ／ <a href="${jaCrosswalkUrl}#page=5">旧コードで受け付けた振込の扱い（PDF）</a> ／ <a href="https://www.jabank.jp/ja/shops/index/5152000">JAバンクのJAあつぎ店舗一覧</a></p>
+</article>`,
+  }));
+}
+
 // ---- 各銀行ページ ----
 const urls = [];
 let branchTotal = 0;
@@ -95,17 +134,29 @@ for (const code of Object.keys(banks).sort()) {
   const list = Object.keys(branches).sort();
   const isLegacy2356 = code === '2356';
   branchTotal += list.length;
-  const rows = list.map((bc) => `<tr><td class="mono">${bc}</td><td>${esc(branches[bc][0])}</td><td>${esc(branches[bc][1])}</td></tr>`).join('\n');
+  if (code === oldJaCode) continue; // 辞書更新の前後どちらでも確認用のページだけを生成
+  const missingNiigata = code === '2351' ? Object.entries(officialNiigataBranches).filter(([bc]) => !Object.hasOwn(branches, bc)) : [];
+  const niigataNotice = missingNiigata.length ? `<aside class="callout" aria-label="公式店舗一覧の確認">
+    <p><strong>合併後の一部支店は、この版の検索結果に出ません。</strong></p>
+    <p>一覧未掲載: ${missingNiigata.map(([bc,n]) => `${n}支店（${bc}）`).join('、')}。寺尾中央（054）と寺尾（028）は別の支店です。</p>
+    <p>振込前に受取人と<a href="${niigataStoreUrl}">新潟縣信用組合の公式店舗一覧</a>で、金融機関コード・店番の両方をご確認ください。全銀ポンが自動で置き換えることはありません。</p>
+  </aside>` : '';
+  // Display-only correction; keep the dictionary and transfer data unchanged.
+  const branchName = (bc) => code === '1242' && bc === '014' && ['羽黒', '桜川'].includes(branches[bc][0])
+    ? '桜川支店（旧：羽黒支店）' : branches[bc][0];
+  const branchKana = (bc) => code === '1242' && bc === '014' && ['羽黒', '桜川'].includes(branches[bc][0])
+    ? 'サクラガワ（旧：ハグロ）' : branches[bc][1];
+  const rows = list.map((bc) => `<tr><td class="mono">${bc}</td><td>${esc(branchName(bc))}</td><td>${esc(branchKana(bc))}</td></tr>`).join('\n');
   const body = `<article class="article">
   <h1>${esc(dn)}の銀行コード・支店コード一覧${isLegacy2356 ? "（合併前）" : ""}</h1>
   <p class="updated">金融機関コード <strong class="mono">${code}</strong>${dn !== fn ? ` ／ 正式名: ${esc(fn)}` : ''} ／ カナ: ${esc(kana)} ／ ${list.length} 支店 ／ ${version} 版の全銀協公開データに基づく</p>
   ${isLegacy2356 ? mergerNotice2356 : `<div class="callout">振込データ（全銀フォーマット）では、この <strong>金融機関コード ${code}</strong> と下の <strong>3桁の支店コード</strong> を使います。振込先から受け取った最新の情報と照らし合わせてください。</div>`}
-  ${list.length ? `<p><label for="q"><strong>支店名・カナ・支店コードで絞り込む</strong></label><br>
+  ${niigataNotice}${niigataNotice ? '\n  ' : ''}${list.length ? `<p><label for="q"><strong>支店名・カナ・支店コードで絞り込む</strong></label><br>
     <input id="q" type="search" aria-controls="t" aria-describedby="search-help" placeholder="${list.length ? `例: ${esc(branches[list[0]][0])}、${esc(list[0])}` : '支店名・3桁の支店コード'}" style="width:100%;max-width:420px;font-size:16px"></p>
   <p id="search-help" class="hint">支店名の一部・ひらがな・カナ・3桁の支店コードで検索できます。全角・半角のどちらでも入力できます。</p>
   <p><span id="search-count" role="status" aria-live="polite" aria-atomic="true">${list.length}支店を表示</span> <button id="search-reset" type="button" hidden>絞り込みを解除</button></p>
-  <p id="search-empty" class="callout" hidden>一致する支店がありません。支店名の一部か、3桁の支店コードでお試しください。掲載データの範囲での検索のため、見つからない場合は金融機関の公式案内をご確認ください。</p>
-  <div class="tablewrap"><table id="t"><thead><tr><th>支店コード</th><th>支店名</th><th>カナ</th></tr></thead><tbody>
+  <p id="search-empty" class="callout" hidden>一致する支店がありません。支店名の一部か、3桁の支店コードでお試しください。${missingNiigata.length ? `この一覧に出ない支店は<a href="${niigataStoreUrl}">公式店舗一覧</a>で確認してください。` : '掲載データの範囲での検索のため、見つからない場合は金融機関の公式案内をご確認ください。'}</p>
+${code === '1336' ? '  <p class="callout">八重洲口営業部（050）は2026年10月13日に銀座支店（008）へ統合されました。振込前に振込先から最新の情報をご確認ください。<a href="https://www.shinkin.co.jp/saikyo/info/pdf/20260701_Yaesuguchi-Ginza.pdf">西京信用金庫の公式案内（PDF）</a></p>\n' : ''}${code === '1105' ? '  <div class="callout"><p>青い森信用金庫は2026年10月19日に2店舗を統合しました。</p><ul><li>本店営業部 鍛冶町出張所（004）から本店営業部（002）へ</li><li>金木支店（067）から津軽営業部（066）へ</li></ul><p>振込前に振込先から最新の情報をご確認ください。<a href="https://www.aoimorishinkin.co.jp/tenpo_tougou_iten.html">青い森信用金庫の公式案内</a></p></div>\n' : ''}${code === '2890' ? '  <div class="callout"><p>鹿児島興業信用組合では2026年10月13日に4支店が統合されました。</p><ul><li>真砂（017）から脇田（014）へ</li><li>東谷山（018）から谷山（015）へ</li><li>垂水（030）から西原（032）へ</li><li>出水（040）から大口（038）へ</li></ul><p>旧店舗名・店番・口座番号宛の振込は、同組合の案内では2026年12月31日まで読み替えて入金されます。一部の口座番号も変更されています。振込前に振込先へ最新の情報をご確認ください。<a href="https://www.ka-kousin.co.jp/kousin-cms/wp-content/uploads/2026/07/d4ca3adcddb4080c74294b44e28d6f0b-1.pdf#page=3">鹿児島興業信用組合の公式案内（PDF）</a></p></div>\n' : ''}${code === '6874' ? '  <p class="callout">老上東支店（139）は2026年9月14日に老上支店（132）へ統合されました。振込前に振込先から最新の情報をご確認ください。<a href="https://ja-lakeshiga.or.jp/Saihentenpo/">JAレーク滋賀の公式案内</a></p>\n' : ''}${code === '8551' ? '  <div class="callout"><p>JA高知市では2026年9月12日に5支所が統合されました。</p><ul><li>介良（004）から大津（002）へ</li><li>初月（015）から秦（013）へ</li><li>中央（017）から一宮（010）へ</li><li>三里（021）から高須（007）へ</li><li>長浜（023）から潮江（018）へ</li></ul><p>一部の口座番号も変更されています。振込前に、振込先から最新の情報をご確認ください。<a href="https://www.ja-kochishi.or.jp/page/00000144.html">JA高知市の公式案内</a></p></div>\n' : ''}${code === '6470' && [['188','羽黒'],['170','犬山南部'],['200','犬山西'],['196','犬山'],['064','江南北'],['161','江南']].every(([number, name]) => branches[number]?.[0] === name) ? '  <div class="callout"><p>JA愛知北の店舗統合</p><ul><li>2026年9月14日：羽黒支店（188）から犬山南部支店（170）へ。<a href="https://www.jabank.aichishinren.or.jp/info/detail/833">羽黒支店の公式案内</a></li><li>2026年9月28日：犬山西支店（200）から犬山支店（196）へ。<a href="https://www.jabank.aichishinren.or.jp/info/detail/835">犬山西支店の公式案内</a></li><li>2026年10月13日：江南北支店（064）から江南支店（161）へ。<a href="https://www.jabank.aichishinren.or.jp/info/detail/840">江南北支店の公式案内</a></li></ul><p>振込前に、振込先から受け取った最新の情報をご確認ください。</p></div>\n' : ''}${code === '5114' && branches['025']?.[0] === '杉田' && branches['016']?.[0] === '磯子' ? '  <p class="callout">杉田支店（025）は2026年10月23日に営業を終了し、10月24日から磯子支店（016）に統合されました。振込前に、振込先から受け取った最新の情報をご確認ください。<a href="https://ja-yokohama.or.jp/oshirase/20260126">JA横浜の公式案内</a></p>\n' : ''}${code === '1242' && branches['014'] && ['羽黒', '桜川'].includes(branches['014'][0]) ? '  <p class="callout">支店コード014は、2026年10月5日に羽黒支店から桜川支店へ改称しました。結城信用金庫による旧名宛ての入金対応は2026年12月31日までです。振込先には桜川支店をご指定ください。<a href="https://www.shinkin.co.jp/yuki/topics/200200/documents/200200F.pdf">結城信用金庫の公式案内（PDF）</a></p>\n' : ''}  <div class="tablewrap"><table id="t"><thead><tr><th>支店コード</th><th>支店名</th><th>カナ</th></tr></thead><tbody>
 ${rows}
   </tbody></table></div>` : '<p class="callout">この版には支店情報がありません。支店名と支店コードは金融機関の公式案内でご確認ください。</p>'}
   <p><a href="/banks/">別の金融機関を探す</a> ／ <a href="/guide.html">振込用のExcelを準備する</a></p>${isLegacy2356 ? '' : `\n  ${cta}`}
@@ -124,11 +175,14 @@ ${rows}
   urls.push(url);
 }
 
+// 辞書から旧コードが外れたあとも、既存URLの注意案内を生成する。
+writeJaArchive();
+
 // ---- 一覧（検索）ページ ----
 const groups = {};
 for (const code of Object.keys(banks).sort()) { const k = kindOf(code); (groups[k] = groups[k] || []).push(code); }
 const groupHtml = Object.entries(groups).map(([k, codes]) => `<h2 id="${esc(k)}">${esc(k)}（${codes.length}）</h2>
-<ul class="banklist">${codes.map((c) => `<li data-s="${esc(c + ' ' + fullName(c, banks[c][0]) + ' ' + banks[c][1])}"><a href="${c}.html"><span class="mono">${c}</span> ${esc(fullName(c, banks[c][0]).normalize('NFKC'))}</a></li>`).join('')}</ul>`).join('\n');
+<ul class="banklist">${codes.map((c) => `<li data-s="${esc(c + ' ' + fullName(c, banks[c][0]) + ' ' + banks[c][1] + (((c === '1611' && banks[c][0] === '京都中央信金') || (c === '1105' && banks[c][0] === '青い森信金') || (c === '1610' && banks[c][0] === '京都信金') || (c === '1242' && banks[c][0] === '結城信金')) ? ' ' + banks[c][0] : ''))}"><a href="${c}.html"><span class="mono">${c}</span> ${esc(fullName(c, banks[c][0]).normalize('NFKC'))}${c === oldJaCode ? '（合併前・確認用）' : ''}</a></li>`).join('')}</ul>`).join('\n');
 const indexBody = `<article class="article" style="max-width:960px">
   <h1>銀行コード・支店コード検索</h1>
   <p class="updated">全国 ${Object.keys(banks).length} 金融機関・${branchTotal.toLocaleString()} 支店。${version} 版の全銀協公開データに基づく</p>

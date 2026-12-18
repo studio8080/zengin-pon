@@ -237,5 +237,45 @@ const resolve = async (row) => { const r = { _info: [], _warn: [], ...row }; awa
     assert.equal(D.romajiToKana('kyoto'), 'キョト');
   });
 
+
+  await t('JA県央愛川: 旧3店の対照だけ案内し、コードを変更しない', async () => {
+    for (const [oldBranch,newBranch] of [['002','016'],['004','017'],['005','018']]) {
+      for (const useFullwidth of [false,true]) {
+        const r = await resolve(transfer({ bankCode: useFullwidth ? '' : '5153', branchCode: oldBranch,
+          _rawBankName: useFullwidth ? '５１５３' : '' }));
+        assert.equal(r.bankCode, '5153'); assert.equal(r.branchCode,oldBranch);
+        assert.match(r._warn.join(), new RegExp(`旧5153/${oldBranch} → 新5152/${newBranch}`));
+        assert.match(r._warn.join(), /銀行コードと店番の両方.*コードは自動変更しません/);
+        assert.equal(r.accountNo, '0123456'); assert.equal(r.amount, 12345);
+      }
+    }
+  });
+  await t('JA県央愛川: 旧001と混在は推測せず、現行の依知は誤警告しない', async () => {
+    const unknown = await resolve(transfer({ bankCode:'5153', branchCode:'001' }));
+    assert.match(unknown._warn.join(), /旧001.*記載がありません/);
+    assert.doesNotMatch(unknown._warn.join(), /新5152\/001/);
+    const nameOnly = await resolve(transfer({bankCode:'', branchCode:'', _rawBankName:'ＪＡ県央愛川', _rawBranchName:'中津支店'}));
+    assert.equal(nameOnly.bankCode,''); assert.equal(nameOnly.branchCode,''); assert.match(nameOnly._warn.join(), /新5152\/016/);
+    const mixed = await resolve(transfer({bankCode:'5152',branchCode:'002',_rawBankName:'県央愛川農協',_rawBranchName:'中津支店'}));
+    assert.equal(mixed.bankCode,'5152'); assert.equal(mixed.branchCode,'002'); assert.match(mixed._warn.join(), /両方/);
+    assert.doesNotMatch(mixed._warn.join(), /公式の対照/);
+    const legit = await resolve(transfer({bankCode:'5152',branchCode:'002',_rawBranchName:'依知'}));
+    assert.equal(legit.branchCode,'002'); assert.doesNotMatch(legit._warn.join(), /県央愛川/);
+    const conflict = await resolve(transfer({bankCode:'5153',branchCode:'002',_rawBranchName:'高峰'}));
+    assert.equal(conflict.branchCode,'002'); assert.doesNotMatch(conflict._warn.join(), /公式の対照/);
+  });
+  await t('新潟縣: 公式掲載5店の辞書未掲載を通知し、店番を推定・変更しない', async () => {
+    const list = JSON.parse(fs.readFileSync(path.join(DATA, 'branches', '2351.json'),'utf8'));
+    for (const [bc,label] of [['051','内野'],['052','大野'],['053','赤塚'],['054','寺尾中央'],['055','酒屋']]) {
+      if (Object.hasOwn(list,bc)) continue;
+      const known = await resolve(transfer({bankCode:'2351',branchCode:bc}));
+      assert.equal(known.branchCode,bc); assert.match(known._warn.join(), /公式店舗一覧.*コードは自動変更しません/);
+      const typed = await resolve(transfer({bankCode:'2351',branchCode:'',_rawBranchName:label+'支店'}));
+      assert.equal(typed.branchCode,''); assert.match(typed._warn.join(), new RegExp(label+'支店（'+bc+'）'));
+    }
+    const ordinary = await resolve(transfer({bankCode:'2351',branchCode:'028',_rawBranchName:'寺尾'}));
+    assert.equal(ordinary.branchCode,'028'); assert.doesNotMatch(ordinary._warn.join(), /公式店舗一覧/);
+  });
+
   console.log(`\n${passed} tests passed`);
 })().catch((e) => { console.error(e); process.exit(1); });

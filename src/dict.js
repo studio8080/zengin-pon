@@ -288,6 +288,16 @@
   // 2356 は同梱辞書に残っていても要確認。根拠と公開前の確認事項は docs/merger-warning-2356.md。
   const KOEI_MERGER_WARNING = '興栄信用組合（2356）と新潟縣信用組合の2026年11月24日付の合併について公式案内があります。振込指定日を確認し、事前に作成する場合も受取人と金融機関の公式案内で最新の口座情報（金融機関・店番など）を確認してください。コードは自動変更しません。';
 
+  const jaOldBankNames = new Set(['JA県央愛川','県央愛川','県央愛川農協','県央愛川農業協同組合','ケンオウアイカワ','ケンオウアイカワノウキヨウ'].map(normName));
+  const jaOldBranches = { '002': ['中津','ナカツ','016'], '004': ['高峰','タカミネ','017'], '005': ['半原','ハンバラ','018'] };
+  const niigataBranches = { '051': ['内野','ウチノ'], '052': ['大野','オオノ'], '053': ['赤塚','アカツカ'], '054': ['寺尾中央','テラオチュウオウ'], '055': ['酒屋','サカヤ'] };
+
+  /** exact official branch name (kanji or kana), not a fuzzy reassignment */
+  function officialBranchCode(map, name) {
+    const key = normName(stripBranch(name));
+    return Object.keys(map).find((code) => map[code].slice(0, 2).some((label) => normName(label) === key));
+  }
+
   /**
    * 表の各行の銀行・支店を照合して、コードを補い、確認が要る点を r._info / r._warn に書く。
    * rows: { bankCode, branchCode, _rawBankName, _rawBranchName, _info: [], _warn: [] }
@@ -304,6 +314,18 @@
     // 2) 金融機関
     for (const r of rows) {
       const raw = r._rawBankName;
+      const isOldJa = r.bankCode === '5153';
+      const hasOldJaName = jaOldBankNames.has(normName(raw));
+      if (isOldJa || hasOldJaName) {
+        const namedBranch = officialBranchCode(jaOldBranches, r._rawBranchName);
+        const explicitBranch = isOldJa ? r.branchCode : '';
+        const branch = isOldJa ? explicitBranch || namedBranch : r.bankCode ? '' : namedBranch;
+        const pair = (!explicitBranch || !r._rawBranchName || namedBranch === explicitBranch) && Object.hasOwn(jaOldBranches, branch) ? jaOldBranches[branch] : null;
+        const match = pair ? ` 公式の対照：旧5153/${branch} → 新5152/${pair[2]}（${pair[0]}）。` : '';
+        const unknown = isOldJa && r.branchCode === '001' ? ' 旧001（本所）は公式対照表に記載がありません。' : '';
+        r._warn.push(`JA県央愛川（5153）は2026年11月1日にJAあつぎ（5152）へ合併しました。${match}${unknown} 銀行コードと店番の両方を受取人・JA公式案内で確認してください。コードは自動変更しません。`);
+        if (isOldJa || !r.bankCode) continue;
+      }
       if (r.bankCode) {
         const b = bank(r.bankCode);
         if (!b) {
@@ -345,10 +367,18 @@
     const codes = [...new Set(rows.map((r) => r.bankCode).filter((c) => c && bank(c)))];
     await Promise.all(codes.map((c) => Promise.all([branches(c), branchHistory(c)])));
     for (const r of rows) {
-      if (!r.bankCode || !bank(r.bankCode)) continue;
+      if (r.bankCode === '5153' || jaOldBankNames.has(normName(r._rawBankName)) || !r.bankCode || !bank(r.bankCode)) continue;
       const list = cache.branches.get(r.bankCode);
       if (!list) continue;
       const raw = r._rawBranchName;
+      if (r.bankCode === '2351') {
+        const wantedByName = officialBranchCode(niigataBranches, raw);
+        const wanted = Object.hasOwn(niigataBranches, r.branchCode) && !list[r.branchCode] ? r.branchCode : wantedByName;
+        if (wanted && !list[wanted]) {
+          r._warn.push(`新潟縣信用組合（2351）の${niigataBranches[wanted][0]}支店（${wanted}）は、この版の支店一覧に未掲載です。振込前に受取人と同組合の公式店舗一覧で、金融機関コード・店番の両方を確認してください。コードは自動変更しません。`);
+          continue; // 旧支店・類似名への推測や履歴による置き換えをしない
+        }
+      }
       const hist = cache.history.get(r.bankCode) || {};
       if (r.branchCode) {
         if (!list[r.branchCode]) {

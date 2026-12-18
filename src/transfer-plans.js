@@ -37,16 +37,57 @@
   function sorted(plans) {
     return plans.map(plan).sort((a,b) => a.deadline.localeCompare(b.deadline) || a.receipt.localeCompare(b.receipt));
   }
-  function load(storage) {
-    const raw = storage.getItem(key);
+  function decode(raw) {
     const values = raw === null ? [] : JSON.parse(raw);
     if (!Array.isArray(values)) throw Error('Invalid plan storage');
     return sorted(values);
   }
-  function save(storage, plans) {
-    storage.setItem(key, JSON.stringify(sorted(plans)));
+  function load(storage) { return decode(storage.getItem(key)); }
+  const storeName = 'plans';
+  function openStore(indexeddb) {
+    return new Promise((resolve, reject) => {
+      if (!indexeddb || typeof indexeddb.open !== 'function') { reject(Error('Storage unavailable')); return; }
+      const request = indexeddb.open('zenginpon-transfer-plans-v1', 1);
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains(storeName)) request.result.createObjectStore(storeName);
+      };
+      request.onerror = () => reject(Error('Storage unavailable'));
+      request.onblocked = () => reject(Error('Storage unavailable'));
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onversionchange = () => db.close();
+        resolve(Object.freeze({
+          read: () => transaction(db, 'readonly'),
+          commit: (expected, next, clear = false) => {
+            const nextRaw = clear ? null : JSON.stringify(sorted(next));
+            return transaction(db, 'readwrite', expected, nextRaw);
+          },
+        }));
+      };
+    });
   }
-  const api = Object.freeze({ key, statuses, plan, sorted, load, save, duplicatePrevious, confirmDraft });
+  function transaction(db, mode, expected, nextRaw) {
+    return new Promise((resolve, reject) => {
+      const txn = db.transaction(storeName, mode);
+      const store = txn.objectStore(storeName);
+      let result;
+      txn.oncomplete = () => resolve(result);
+      txn.onabort = () => reject(Error('Storage write aborted'));
+      const get = store.get(key);
+      get.onsuccess = () => {
+        const actual = get.result === undefined ? null : get.result;
+        if (mode === 'readonly') { result = actual; return; }
+        // The read and write run in the same cross-tab readwrite transaction.
+        if (actual !== expected) { result = { ok: false, reason: 'stale', raw: actual }; return; }
+        if (nextRaw !== actual) {
+          if (nextRaw === null) store.delete(key);
+          else store.put(nextRaw, key);
+        }
+        result = { ok: true, raw: nextRaw };
+      };
+    });
+  }
+  const api = Object.freeze({ key, statuses, plan, sorted, load, decode, openStore, duplicatePrevious, confirmDraft });
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.TransferPlans = api;
 })(globalThis);

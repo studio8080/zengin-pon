@@ -92,7 +92,7 @@
   <details><summary>ダウンロードしたファイルの拡張子は？</summary><div class="a">初期設定は .txt です。銀行の指定に合わせて .dat / .fb / .csv に変えられます（中身は同じ全銀フォーマットです）。</div></details>
   <details><summary>取込時に「レコード長エラー」「改行エラー」と言われました</summary><div class="a">銀行によって「各レコードの末尾に改行（CR+LF）を付ける」「改行なしで120バイトを連続させる」の指定が異なります。オプションの「レコードの区切り」を切り替えて再度お試しください。<a href="guide.html#banks">銀行別の取込方法</a>にまとめています。</div></details>
   <details><summary>取込時に「振込依頼人コードが一致しません」と言われました</summary><div class="a">振込元の情報の「振込依頼人コード」が、ネットバンキングに登録されている委託者コードと違います。銀行の画面で確認し、10桁ちょうどで入力してください（桁が足りない場合は先頭に0を付けます）。</div></details>
-  <details><summary>振込指定日は何日を入れればいい？</summary><div class="a">実際に振り込みたい日（銀行営業日）です。土日祝・年末年始を指定すると警告を出します。銀行によって「何営業日前まで」の締めがあるので、ネットバンキングの案内に従ってください。</div></details>
+  <details><summary>振込指定日は何日を入れればいい？</summary><div class="a">実際に振り込みたい日（銀行営業日）です。土日祝・年末年始を指定すると警告を出します。銀行によって「何営業日前まで」の締めがあるので、ネットバンキングの案内に従ってください。手続き期限を控えるときは、<a href="free-tools/transfer-calendar.html">振込期限カレンダー</a>をご利用ください。</div></details>
   <details><summary>作ったファイルを開いて中身を確認できますか？</summary><div class="a">確認画面の「生成されたレコードを見る」で全行を表示します。ファイルはShift_JIS（半角カナ）なので、メモ帳で開くと読めますが、Excelで開いて上書き保存すると壊れるので開かないでください。</div></details>
 
   <h3>安全性・データの扱い</h3>
@@ -147,7 +147,7 @@
     <div>
       <h2 class="foot-h">全銀ポン</h2>
       <p>給与振込・総合振込の Excel／CSV／PDF を、ネットバンキングに取り込める全銀フォーマットへ。データはブラウザの中だけで処理します。</p>
-      <p class="made-by">企画・開発・運営：<a href="https://kokokikaku.com/" rel="noopener">ここ企画</a>（<a href="/about.html">運営者情報</a>）</p>
+      <p class="made-by site-operator"><span>企画・開発・運営</span><a class="koko-brand" href="https://kokokikaku.com/" target="_blank" rel="noopener"><img src="/assets/brand/koko-mascot.webp" alt="" width="40" height="40"><img src="/assets/brand/koko-wordmark.webp" alt="ここ企画" width="81" height="33"></a><a href="/about.html">運営者情報</a></p>
       <p class="made-by">ここ企画のほかの道具：<a href="https://misefits.kokokikaku.com/" rel="noopener">MiseFits（店舗レイアウト）</a>・<a href="https://menufits.kokokikaku.com/" rel="noopener">MenuFits（メニュー表）</a></p>
     </div>
     <div>

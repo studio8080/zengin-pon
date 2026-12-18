@@ -16,18 +16,21 @@ function element(textContent = '') {
 function fixture({ pilot = true, index = false, initial = '' } = {}) {
   const q = element(); q.value = initial;
   const rows = [element('001 本店 ホンテン'), element('022 銀座 ギンザ'), element('735 神戸 コウベ')];
+  rows.forEach(row => { row.cells = row.textContent.split(' ').map(textContent=>({textContent})); });
   const count = element(), empty = element(), reset = element();
   const items = index ? [element(), element()] : [];
   items.forEach((li, i) => { li.getAttribute = () => i ? '0175 四国 シコク' : '0300 ＳＭＢＣ信託 エスエムビーシーシンタク'; });
-  const heads = items.map(li => ({ style: {}, nextElementSibling: { children: [li] } }));
+  const heads = items.map(() => element());
+  const groups = items.map((li,i) => ({ previousElementSibling:heads[i], querySelector() { return li.hidden ? null : li; } }));
   const ids = { q, ...(pilot ? { 'search-count': count, 'search-empty': empty, 'search-reset': reset } : {}) };
   vm.runInNewContext(script, { document: {
     getElementById(id) { return ids[id] || null; },
-    querySelectorAll(selector) { return selector === '.banklist li' ? items : selector === 'h2' ? heads : rows; }
+    querySelector(selector) { return selector === '.banklist' && index ? groups[0] : null; },
+    querySelectorAll(selector) { return selector === '.banklist li' ? items : selector === '.banklist' ? groups : rows; }
   } });
   return { q, rows, count, empty, reset, items, heads,
     search(value) { q.value = value; q.handlers.input(); },
-    visible() { return rows.filter(row => row.style.display !== 'none'); } };
+    visible() { return rows.filter(row => !row.hidden); } };
 }
 
 test('branch search accepts hiragana, halfwidth kana, voiced kana and fullwidth codes', () => {
@@ -72,15 +75,15 @@ test('other bank pages without the new controls still filter', () => {
 test('bank index continues to filter and hide empty categories', () => {
   const f = fixture({ index: true });
   f.search('ｼｺｸ');
-  assert.equal(f.items[0].style.display, 'none');
-  assert.equal(f.items[1].style.display, '');
-  assert.equal(f.heads[0].style.display, 'none');
+  assert.equal(f.items[0].hidden, true);
+  assert.equal(f.items[1].hidden, false);
+  assert.equal(f.heads[0].hidden, true);
   f.search('smbc');
-  assert.equal(f.items[0].style.display, '');
-  assert.equal(f.items[1].style.display, 'none');
+  assert.equal(f.items[0].hidden, false);
+  assert.equal(f.items[1].hidden, true);
   f.search('');
-  assert.ok(f.items.every(li => li.style.display === ''));
-  assert.ok(f.heads.every(h => h.style.display === ''));
+  assert.ok(f.items.every(li => !li.hidden));
+  assert.ok(f.heads.every(h => !h.hidden));
 });
 test('pages without a bank search field are unaffected', () => {
   assert.doesNotThrow(() => vm.runInNewContext(script, { document: { getElementById: () => null } }));
@@ -119,4 +122,42 @@ test('generated search placeholder escapes both branch name and branch code', ()
   });
   const placeholder = output.get('0300.html').match(/<input id="q"[^>]*placeholder="([^"]*)"/)[1];
   assert.equal(placeholder, '例: &lt;img src=x onerror=alert(1)&gt;、001&quot; onfocus=&quot;alert(1)');
+});
+
+test('archived JA page survives a dictionary removal; only Niigata incomplete version has notice', () => {
+  const generator=fs.readFileSync(path.join(__dirname, '../tools/build-bank-pages.js'),'utf8');
+  for (const oldBankInDictionary of [false,true]) for (const allNiigataPresent of [false,true]) {
+    const output=new Map();
+    const banks={'2351':['新潟縣','ニイガタケン'], '5152':['厚木市農協','アツギシノウキヨウ'], ...(oldBankInDictionary ? {'5153':['県央愛川農協','ケンオウアイカワノウキヨウ']} : {})};
+    const branches={'028':['寺尾','テラオ'], ...(allNiigataPresent ? {'051':['内野','ウチノ'],'052':['大野','オオノ'],'053':['赤塚','アカツカ'],'054':['寺尾中央','テラオチュウオウ'],'055':['酒屋','サカヤ']} : {})};
+    vm.runInNewContext(generator, {
+      __dirname: path.join(__dirname, '../tools'), console: { log() {} },
+      require(id) {
+        if(id==='node:path') return path;
+        if(id==='./site-template') return require('../tools/site-template');
+        if(id==='node:fs') return { mkdirSync(){},existsSync(){return true},readFileSync(f){
+          if(f.endsWith('banks.json')) return JSON.stringify({version:'2026-08-24',banks});
+          return JSON.stringify(f.endsWith('2351.json') ? branches : {});
+        },writeFileSync(f,s){output.set(path.basename(f),s)} };
+        throw new Error(id);
+      }
+    });
+    const archive=output.get('5153.html'), niigata=output.get('2351.html');
+    const article=archive.match(/<article[\s\S]*?<\/article>/)[0];
+    assert.match(archive, /canonical.*\/banks\/5153\.html/);
+    assert.match(article, /合併前の確認用.*旧コードを振込先として案内するページではありません/);
+    assert.match(article, /002<\/td><td class="mono">016/);
+    assert.match(article, /004<\/td><td class="mono">017/);
+    assert.match(article, /005<\/td><td class="mono">018/);
+    assert.match(article, /旧001.*公式対照表に記載がない/);
+    assert.match(article, /受付を保証するものではありません/);
+    assert.doesNotMatch(article, /#tool|このコードで振込/);
+    const search = niigata.indexOf('id="q"');
+    if (allNiigataPresent) assert.doesNotMatch(niigata, /この版の検索結果に出ません/);
+    else {
+      assert.ok(niigata.indexOf('この版の検索結果に出ません') < search);
+      assert.match(niigata, /寺尾中央（054）と寺尾（028）は別/);
+      assert.match(niigata, /id="search-empty"[^>]*>.*https:\/\/www\.niigata-kenshin\.co\.jp\/tenpo\//);
+    }
+  }
 });

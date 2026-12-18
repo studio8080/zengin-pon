@@ -90,8 +90,8 @@
   <noscript><p>.icsの作成にはJavaScriptが必要です。このページは振込を実行しません。</p></noscript>
   <h2>取り込んだ後に確認すること</h2>
   <ol>
-    <li>普段使うカレンダーで.icsを開くか、カレンダーの「インポート」から読み込みます。</li>
-    <li>「振込期日の確認」の日時と通知時刻を確認してください。通知の取り込み方はアプリごとに異なります。反映されない場合はカレンダーで通知を設定してください。</li>
+    <li>普段使うカレンダーで.icsを開くか、カレンダーの「インポート」から読み込みます。Google カレンダーを使う場合は、パソコンで「設定 → インポート / エクスポート」から読み込んでください（<a href="https://support.google.com/calendar/answer/37118?hl=ja&amp;co=GENIE.Platform%3DDesktop" target="_blank" rel="noopener noreferrer">Googleの読み込み手順・別タブ</a>）。</li>
+    <li>「振込期日の確認」の日時と通知時刻を確認してください。通知の取り込み方はアプリごとに異なります。特に4週間を超える通知（29・30日前など）は、取り込んだ予定で設定を確認してください。カレンダーで同じ通知を設定できない場合は、知らせてほしい日時に別の予定を登録してください。</li>
     <li>後からこの画面で日付を変えても、取り込み済みの予定は更新されません。再取り込みの前に、カレンダーの元の予定を変更または削除してください。</li>
   </ol>
   <p>カレンダーファイル作成欄の入力はこのページ内で処理し、サイト側では保存・送信しません。下の予定リストに保存する場合は、別途ご自身で入力して保存してください。.icsには汎用の予定名、期限、選んだ通知のみを含め、入金予定日、口座番号、金額、相手先の名前は含めません。取り込み後の共有範囲は、使うカレンダーの設定をご確認ください。</p>
@@ -99,19 +99,19 @@
 <details id="transfer-plans">
   <summary>この端末の振込予定リスト</summary>
   <p>日付・時刻（日本時間）、アラームの早さ、手入力の状態だけ、このブラウザーに保存します。銀行名・口座・金額は保存しません。共有端末では使わないか、利用後に予定を消去してください。このリストは通知せず、振込やカレンダー予定の変更もしません。</p>
-  <p id="plans-feedback" role="status"></p>
+  <p id="plans-feedback" role="status">予定リストが読み込まれていない場合、予定は保存できません。上のカレンダーファイル（.ics）は作成できます。</p>
   <fieldset id="plans-write">
     <legend>予定を追加</legend>
     <label>振込手続き期限 <input id="plans-deadline" type="datetime-local" required></label>
     <label>入金予定日・時刻 <input id="plans-receipt" type="datetime-local" required></label>
     <label>アラームの早さ（時間。1日＝24） <input id="plans-lead" type="number" min="0" max="744" step="1" value="24" required></label>
-    <button type="button" id="plans-add">この端末に保存</button>
+    <button type="button" id="plans-add" disabled>この端末に保存</button>
     <label>複製先の入金予定月 <input id="plans-month" type="month" required></label>
-    <button type="button" id="plans-copy">その前月分を下書きにする</button>
+    <button type="button" id="plans-copy" disabled>その前月分を下書きにする</button>
   </fieldset>
   <div id="plans-drafts"></div>
   <ol id="plans-list"></ol>
-  <button type="button" id="plans-clear">この端末の振込予定をすべて消す</button>
+  <button type="button" id="plans-clear" disabled>この端末の振込予定をすべて消す</button>
 </details>
 </main>
 <!-- site:footer -->
@@ -120,7 +120,7 @@
     <div>
       <h2 class="foot-h">全銀ポン</h2>
       <p>給与振込・総合振込の Excel／CSV／PDF を、ネットバンキングに取り込める全銀フォーマットへ。データはブラウザの中だけで処理します。</p>
-      <p class="made-by">企画・開発・運営：<a href="https://kokokikaku.com/" rel="noopener">ここ企画</a>（<a href="/about.html">運営者情報</a>）</p>
+      <p class="made-by site-operator"><span>企画・開発・運営</span><a class="koko-brand" href="https://kokokikaku.com/" target="_blank" rel="noopener"><img src="/assets/brand/koko-mascot.webp" alt="" width="40" height="40"><img src="/assets/brand/koko-wordmark.webp" alt="ここ企画" width="81" height="33"></a><a href="/about.html">運営者情報</a></p>
       <p class="made-by">ここ企画のほかの道具：<a href="https://misefits.kokokikaku.com/" rel="noopener">MiseFits（店舗レイアウト）</a>・<a href="https://menufits.kokokikaku.com/" rel="noopener">MenuFits（メニュー表）</a></p>
     </div>
     <div>
