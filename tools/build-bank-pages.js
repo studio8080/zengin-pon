@@ -190,10 +190,9 @@ const indexBody = `<article class="article" style="max-width:960px">
     <input id="q" type="search" placeholder="例　みずほ銀行、0001、ゆうちょ" style="width:100%;max-width:520px;font-size:16px"></p>
   <p><span id="search-count" role="status" aria-atomic="true"></span> <button id="search-reset" type="button" hidden>絞り込みを解除</button></p>
   <p id="search-empty" class="callout" hidden>一致する金融機関がありません。名前を短くするか、4桁の金融機関コードをお試しください。</p>
-  <div class="callout">振込データ（全銀フォーマット）に必要なのは <strong>4桁の金融機関コード</strong> と <strong>3桁の支店コード</strong> です。金融機関名をクリックすると支店コードの一覧が見られます。</div>
+  <div class="callout"><a href="/#tool">振込データを作る（無料）</a>には <strong>4桁の金融機関コード</strong> と <strong>3桁の支店コード</strong> です。金融機関名をクリックすると支店コードの一覧が見られます。</div>
   <style>.banklist{list-style:none;padding:0;columns:3;column-gap:20px;font-size:14px}.banklist li{break-inside:avoid;margin:2px 0}.banklist a{text-decoration:none;color:var(--ink)}.banklist a:hover{color:var(--navy-2)}@media(max-width:700px){.banklist{columns:1}}</style>
   ${groupHtml}
-  ${cta}
 </article>`;
 fs.writeFileSync(path.join(outDir, 'index.html'), page({
   title: `銀行コード検索・金融機関コード一覧（全国${Object.keys(banks).length}金融機関の支店コード）｜全銀ポン`,
