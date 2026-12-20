@@ -86,7 +86,7 @@
     </ol>
   </nav>
 
-  <h2 id="overview">1. どんなときに使うか</h2>
+  <h2 id="overview" tabindex="-1">1. どんなときに使うか</h2>
   <p>振込先が数件ならネットバンキングの画面に手で入力できますが、給与や取引先への支払いのように毎月何十件もあると、入力の手間と打ち間違いが問題になります。そこで、振込先と金額を1つのファイルにまとめて銀行に渡す方法が用意されています。そのファイルの書き方を決めたものが全銀フォーマットです。</p>
   <table>
     <tr><th>種類</th><th>種別コード</th><th>用途</th></tr>
@@ -96,7 +96,7 @@
   </table>
   <p class="hint">公務員の給与・賞与には <code>71</code>・<code>72</code> という別の種別コードが使われます。口座振替（引落）にも全銀フォーマットがありますが、項目が異なります。このページでは振込（総合・給与・賞与）を扱います。</p>
 
-  <h2 id="structure">2. ファイルの全体像（4種類のレコード）</h2>
+  <h2 id="structure" tabindex="-1">2. ファイルの全体像（4種類のレコード）</h2>
   <p>ファイルは次の4種類の行（レコード）でできています。どの行も120バイトで、先頭の1桁（データ区分）で種類を見分けます。</p>
   <table>
     <tr><th>順番</th><th>レコード</th><th>データ区分</th><th>行数</th><th>中身</th></tr>
@@ -112,7 +112,7 @@
 8000002000000528700
 9</pre>
 
-  <h2 id="header">3. ヘッダーレコードの桁数</h2>
+  <h2 id="header" tabindex="-1">3. ヘッダーレコードの桁数</h2>
   <div class="tablewrap"><table>
     <thead><tr><th>項目</th><th>桁数</th><th>型</th><th>内容</th></tr></thead>
     <tbody>
@@ -133,7 +133,7 @@
     </tbody>
   </table></div>
 
-  <h2 id="data">4. データレコードの桁数</h2>
+  <h2 id="data" tabindex="-1">4. データレコードの桁数</h2>
   <p>振込1件につき1行です。後半の項目は、総合振込と給与・賞与振込で意味が変わります。</p>
   <div class="tablewrap"><table>
     <thead><tr><th>項目</th><th>桁数</th><th>型</th><th>総合振込（21）</th><th>給与・賞与振込（11・12）</th></tr></thead>
@@ -159,7 +159,7 @@
   </table></div>
   <div class="callout">銀行が振込先を判定するのに使うのは<strong>銀行コード・支店コード・預金種目・口座番号・受取人名</strong>です。銀行名と支店名の欄は空白でもよく、入れた場合もコードのほうが優先されます。コードの調べ方は<a href="/banks/">銀行コード・支店コード検索</a>をご利用ください。</div>
 
-  <h2 id="trailer">5. トレーラレコードとエンドレコード</h2>
+  <h2 id="trailer" tabindex="-1">5. トレーラレコードとエンドレコード</h2>
   <div class="tablewrap"><table>
     <thead><tr><th>レコード</th><th>項目</th><th>桁数</th><th>内容</th></tr></thead>
     <tbody>
@@ -173,7 +173,7 @@
   </table></div>
   <p>トレーラの合計件数・合計金額がデータレコードと合わないと、銀行側でエラーになります。行を手で消したり足したりしたときに起きやすい間違いです。</p>
 
-  <h2 id="chars">6. 使える文字・使えない文字</h2>
+  <h2 id="chars" tabindex="-1">6. 使える文字・使えない文字</h2>
   <table>
     <tr><th>使える</th><td>数字 <code>0-9</code>、英大文字 <code>A-Z</code>、半角カナ（<code>ｱ</code>〜<code>ﾝ</code>、濁点 <code>ﾞ</code>、半濁点 <code>ﾟ</code>）、空白、記号 <code>( ) - . / ¥ ｢ ｣</code></td></tr>
     <tr><th>使えない</th><td>漢字、ひらがな、全角カナ、全角英数、英小文字、中点「・」（→ <code>.</code>）、長音「ー」「<code>ｰ</code>」（→ ハイフン <code>-</code>）、小さいカナ（→ 大きいカナ）</td></tr>
@@ -187,7 +187,7 @@
   </ul>
   <p>名義を1件ずつ確かめたいときは、<a href="/free-tools/kana.html">口座名義のカナ変換ツール</a>で、使えない文字が残っていないかを調べられます。</p>
 
-  <h2 id="rules">7. 数字と文字の埋め方のルール</h2>
+  <h2 id="rules" tabindex="-1">7. 数字と文字の埋め方のルール</h2>
   <table>
     <tr><th>型</th><th>詰め方</th><th>余りの埋め方</th><th>例（7桁の口座番号に 12345）</th></tr>
     <tr><td>数字項目</td><td>右詰め</td><td>先頭を <code>0</code> で埋める</td><td><code>0012345</code></td></tr>
@@ -195,7 +195,7 @@
   </table>
   <p>Excelで銀行コード「0005」が「5」になってしまっていても、4桁になるよう先頭に0を足せば同じ意味です。</p>
 
-  <h2 id="errors">8. 取込エラーのよくある原因</h2>
+  <h2 id="errors" tabindex="-1">8. 取込エラーのよくある原因</h2>
   <div class="tablewrap"><table>
     <thead><tr><th>銀行の画面のメッセージ例</th><th>原因</th><th>直し方</th></tr></thead>
     <tbody>
@@ -209,7 +209,7 @@
   </table></div>
   <p class="hint">改行については、各行の末尾に CR+LF を付ける銀行が多数派ですが、「改行なしで120バイトを連続させる」指定の金融機関もあります。拡張子（.txt / .dat など）の指定がある場合もあります。</p>
 
-  <h2 id="make">9. Excelから作る3つの方法</h2>
+  <h2 id="make" tabindex="-1">9. Excelから作る3つの方法</h2>
   <table>
     <tr><th>方法</th><th>向いている人</th><th>注意点</th></tr>
     <tr><td><strong>変換ツールを使う</strong></td><td>いまのExcelをそのまま使いたい人</td><td><a href="/#tool">全銀ポン</a>は、列の並びや見出しが違う表でもそのまま読み込めます。20件までは登録なしで無料です</td></tr>
@@ -218,7 +218,7 @@
   </table>
   <p><a class="btn primary" href="/#tool" data-revenue-action="tool" data-revenue-placement="article-inline">Excelを全銀フォーマットに変換する（無料）</a></p>
 
-  <h2 id="terms">10. 用語集</h2>
+  <h2 id="terms" tabindex="-1">10. 用語集</h2>
   <dl class="glossary">
     <dt>FBデータ</dt><dd>ファームバンキング（企業と銀行のあいだのデータ通信）で使うデータのこと。実務では全銀フォーマットの振込ファイルを指して使われます。</dd>
     <dt>振込依頼人コード（委託者コード・企業コード）</dt><dd>法人ネットバンキングの契約時に銀行が割り当てる10桁の番号。ヘッダーレコードに入れます。</dd>
