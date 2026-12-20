@@ -53,3 +53,19 @@
     }
   }
 })();
+
+(function () {
+  function focusToolEntry() {
+    if (window.location.hash !== '#tool') return;
+    var heading = document.getElementById('tool-entry-title');
+    if (!heading || !heading.getClientRects().length) return;
+    window.requestAnimationFrame(function () {
+      if (window.location.hash !== '#tool' || !heading.getClientRects().length) return;
+      heading.focus({ preventScroll: true });
+      var rect = heading.getBoundingClientRect();
+      if (rect.top < 90 || rect.bottom > window.innerHeight) heading.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+  }
+  window.addEventListener('pageshow', function (e) { if (!e.persisted) focusToolEntry(); });
+  window.addEventListener('hashchange', focusToolEntry);
+})();
