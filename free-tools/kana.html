@@ -73,7 +73,7 @@
 
   <section class="minitool" aria-labelledby="kt">
     <h2 id="kt" class="minitool-h">変換する</h2>
-    <label for="kanaIn">名義（1行に1件。まとめて貼り付けもできます）</label>
+    <label for="kanaIn">名義（1行に1件。1回に最大200件まで）</label>
     <textarea id="kanaIn" rows="5" spellcheck="false" placeholder="例:&#10;株式会社ヤマダショウテン&#10;やまだ　たろう&#10;キャノンマーケティング・ジャパン"></textarea>
     <p class="chk"><label><input type="checkbox" id="kanaSmall" checked> 小さい「ャュョッ」を大きい文字にする（銀行の慣例。例: ｷﾔﾉﾝ）</label></p>
     <div id="kanaResult" class="result" role="status" aria-live="polite">
@@ -179,7 +179,7 @@
 <!-- /site:footer -->
 <script src="/config.js"></script>
 <script src="/src/zengin.js"></script>
-<script src="/src/tool-kana.js"></script>
+<script src="/src/tool-kana.js?v=20261223-limit"></script>
 <script src="/src/site.js"></script>
 </body>
 </html>

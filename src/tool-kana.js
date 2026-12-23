@@ -6,11 +6,13 @@
   var input = document.getElementById('kanaIn'), small = document.getElementById('kanaSmall'), out = document.getElementById('kanaResult');
   if (!Z || !input || !out) return;
   var LIMIT = 30;
+  var MAX_LINES = 200;
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   function render() {
-    var lines = input.value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).slice(0, 200);
+    var allLines = input.value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    var lines = allLines.slice(0, MAX_LINES);
     if (!lines.length) { out.innerHTML = '<p class="hint">名義を入れると、ここに結果が出ます。</p>'; return; }
     var html = '<div class="tablewrap"><table><thead><tr><th>入力</th><th>振込用の名義</th><th>文字数</th><th>確認</th></tr></thead><tbody>';
     lines.forEach(function (line) {
@@ -24,7 +26,8 @@
       var shown = Array.from(conv).map(function (ch) { return bad.indexOf(ch) >= 0 ? '<mark class="badch">' + esc(ch) + '</mark>' : esc(ch); }).join('');
       html += '<tr class="' + (bad.length ? 'bad' : len > LIMIT ? 'warn' : '') + '"><td>' + esc(line) + '</td><td class="mono">' + shown + '</td><td class="r">' + len + '</td><td>' + notes.join('') + '</td></tr>';
     });
-    out.innerHTML = html + '</tbody></table></div>';
+    var notice = allLines.length > MAX_LINES ? '<p class="result-warn">入力 ' + allLines.length + ' 件のうち最初の ' + MAX_LINES + ' 件を変換しました。残り ' + (allLines.length - MAX_LINES) + ' 件は変換していません。' + MAX_LINES + ' 件以下に分けて変換してください。</p>' : '';
+    out.innerHTML = notice + html + '</tbody></table></div>';
   }
   input.addEventListener('input', render);
   small.addEventListener('change', render);
