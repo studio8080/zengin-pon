@@ -1,7 +1,7 @@
 {
-  "version": "2026-08-24",
+  "version": "2026-12-07",
   "banks": 1146,
-  "branches": 28944,
+  "branches": 28942,
   "source": "zengin-code/source-data",
-  "builtAt": "2026-09-03T04:44:20.073Z"
+  "builtAt": "2026-12-21T00:48:21.409Z"
 }
