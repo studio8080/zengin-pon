@@ -190,7 +190,7 @@ const indexBody = `<article class="article" style="max-width:960px">
     <input id="q" type="search" placeholder="例　みずほ銀行、0001、ゆうちょ" style="width:100%;max-width:520px;font-size:16px"></p>
   <p><span id="search-count" role="status" aria-atomic="true"></span> <button id="search-reset" type="button" hidden>絞り込みを解除</button></p>
   <p id="search-empty" class="callout" hidden>一致する金融機関がありません。名前を短くするか、4桁の金融機関コードをお試しください。</p>
-  <div class="callout"><a href="/#tool">振込データを作る（無料）</a>には <strong>4桁の金融機関コード</strong> と <strong>3桁の支店コード</strong> です。金融機関名をクリックすると支店コードの一覧が見られます。</div>
+  <div class="callout"><strong>銀行コードは4桁、支店コードは3桁です。</strong> まず金融機関名を選び、次の画面で支店名を検索してください。<br>ゆうちょ銀行は<a href="/free-tools/yucho.html">記号番号から振込用の店番を調べる</a>こともできます。コードがそろったら、<a href="/#tool">振込一覧を全銀フォーマットに変換する（無料）</a>。</div>
   <style>.banklist{list-style:none;padding:0;columns:3;column-gap:20px;font-size:14px}.banklist li{break-inside:avoid;margin:2px 0}.banklist a{text-decoration:none;color:var(--ink)}.banklist a:hover{color:var(--navy-2)}@media(max-width:700px){.banklist{columns:1}}</style>
   ${groupHtml}
 </article>`;
