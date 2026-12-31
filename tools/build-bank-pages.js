@@ -144,6 +144,21 @@ ${rows}
   }));
 }
 
+// 銀行ページ同士のリンク。同じ種別でコードの前後3つずつ（端は反対側へ回る）を案内する。
+// どのページにも同じ数のリンクが集まり、一覧ページを通らなくても隣の金融機関へ進める。合併前の確認用のページ（5153）へは案内しない。
+const NEAR = 3;
+const codesByKind = {};
+for (const code of Object.keys(banks).sort()) if (code !== oldJaCode) (codesByKind[kindOf(code)] ||= []).push(code);
+function nearBanks(code) {
+  const kind = kindOf(code), codes = codesByKind[kind], at = codes.indexOf(code);
+  const near = new Set();
+  for (let d = -NEAR; d <= NEAR; d++) near.add(codes[(at + d + codes.length * NEAR) % codes.length]);
+  near.delete(code);
+  const items = [...near].map((c) => `<li><a href="/banks/${c}.html"><span class="mono">${c}</span> ${esc(fullName(c, banks[c][0]).normalize('NFKC'))}${c === '2356' ? '（合併前）' : ''}</a></li>`).join('');
+  return `<nav class="near-banks" aria-labelledby="near-title"><h2 id="near-title">ほかの${esc(kind)}のコード</h2>
+  <ul>${items}<li><a href="/banks/#${encodeURIComponent(kind)}">${esc(kind)}の一覧（${codes.length}）</a></li></ul></nav>`;
+}
+
 // ---- 各銀行ページ ----
 const urls = [];
 let branchTotal = 0;
@@ -186,6 +201,7 @@ ${rows}
   </tbody></table></div>` : '<p class="callout">この版には支店情報がありません。支店名と支店コードは金融機関の公式案内でご確認ください。</p>'}
   <p><a href="/banks/">別の金融機関を探す</a> ／ <a href="/guide.html">振込用のExcelを準備する</a></p>${isLegacy2356 ? '' : `\n  ${cta}`}
   <p class="hint">支店の新設・統廃合により最新の情報と異なる場合があります。正確な情報は各金融機関にご確認ください。</p>
+  ${nearBanks(code)}
 </article>`;
   const url = `${SITE}/banks/${code}.html`;
   fs.writeFileSync(path.join(outDir, `${code}.html`), page({
