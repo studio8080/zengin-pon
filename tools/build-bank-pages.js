@@ -109,6 +109,9 @@ const mergerNotice0121 = `<aside class="callout" aria-label="荘内銀行の銀�
     <p><a href="https://www.bk.fidea.co.jp/">フィデア銀行の公式サイト（2027年1月1日から）</a> ／ <a href="https://www.shonai.co.jp/merger/important/">荘内銀行の合併案内</a></p>
   </aside>`;
 
+// 2027-01-12 を過ぎたら、free-tools/yucho.html の同じ案内と一緒に外す。
+const suspensionNotice9900 = '<div class="callout"><p><strong>2027年1月8日（金）15時から1月12日（火）8時30分まで、ゆうちょ銀行の口座から他の金融機関への振込が休止になり、他の金融機関からの送金もすぐには入金されません。</strong></p><p>他の金融機関からゆうちょ口座への送金は、この間に手続きすると入金が1月12日（火）8時30分以降になり、手続きのときに受取人名も表示されません。急ぐ支払いは、この期間を避けて手続きしてください。給与振込・総合振込の扱いはこの案内に書かれていないため、振込元の銀行にご確認ください。<a href="https://www.jp-bank.japanpost.jp/news/2026/news_id002518.html">ゆうちょ銀行の公式案内</a></p></div>';
+
 const officialNiigataBranches = {
   '051': '内野', '052': '大野', '053': '赤塚', '054': '寺尾中央', '055': '酒屋',
 };
@@ -191,7 +194,7 @@ for (const code of Object.keys(banks).sort()) {
   <h1>${esc(dn)}の銀行コード・支店コード一覧${isLegacy2356 ? "（合併前）" : ""}</h1>
   <p class="updated">金融機関コード <strong class="mono">${code}</strong>${dn !== fn ? ` ／ 正式名: ${esc(fn)}` : ''} ／ カナ: ${esc(kana)} ／ ${list.length} 支店 ／ ${version} 版の全銀協公開データに基づく</p>
   ${code === '0121' && banks['0120'] ? `${mergerNotice0121}\n  ` : ''}${isLegacy2356 ? mergerNotice2356 : code === '0120' ? mergerNotice0120 : `<div class="callout">振込データ（全銀フォーマット）では、この <strong>金融機関コード ${code}</strong> と下の <strong>3桁の支店コード</strong> を使います。振込先から受け取った最新の情報と照らし合わせてください。</div>`}${["3210","3219","3220","3224"].includes(code) ? `<aside class="callout" aria-label="2027年2月の農協合併のお知らせ"><strong>2027年2月1日から：</strong> あさひかわ・東神楽・東旭川・比布町の4農協は、あさひかわ広域農業協同組合（3210）になります。東神楽・東旭川・比布町では店舗コードも変わります。金融機関コードだけを置き換えず、振込先と <a href="https://ja-higashiasahikawa.or.jp/wp/wp-content/uploads/2026/12/4e1d6cf41d381880684c8722cb11c670-1.pdf#page=2">JA公式の新旧店舗表（PDF・2ページ）</a>で確認してください。${code === "3219" ? " 旧旭川支店（3219／002）の合併後の店舗は南2条通支所（3210／031）です。3210／002は北部支所です。" : ""}</aside>` : ""}
-  ${niigataNotice}${niigataNotice ? '\n  ' : ''}${list.length ? `<p><label for="q"><strong>支店名・カナ・支店コードで絞り込む</strong></label><br>
+  ${code === '9900' ? `${suspensionNotice9900}\n  ` : ''}${niigataNotice}${niigataNotice ? '\n  ' : ''}${list.length ? `<p><label for="q"><strong>支店名・カナ・支店コードで絞り込む</strong></label><br>
     <input id="q" type="search" aria-controls="t" aria-describedby="search-help" placeholder="${list.length ? `例: ${esc(branches[list[0]][0])}、${esc(list[0])}` : '支店名・3桁の支店コード'}" style="width:100%;max-width:420px;font-size:16px"></p>
   <p id="search-help" class="hint">支店名の一部・ひらがな・カナ・3桁の支店コードで検索できます。全角・半角のどちらでも入力できます。</p>
   <p><span id="search-count" role="status" aria-live="polite" aria-atomic="true">${list.length}支店を表示</span> <button id="search-reset" type="button" hidden>絞り込みを解除</button></p>
