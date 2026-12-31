@@ -124,6 +124,22 @@ test('generated search placeholder escapes both branch name and branch code', ()
   assert.equal(placeholder, '例: &lt;img src=x onerror=alert(1)&gt;、001&quot; onfocus=&quot;alert(1)');
 });
 
+test('Hokuto page explains the 2027-01-01 code change before the search box; Shonai page is unchanged', () => {
+  const page = code => fs.readFileSync(path.join(__dirname, '../banks', code + '.html'), 'utf8').match(/<article[\s\S]*?<\/article>/)[0];
+  const hokuto = page('0120');
+  const notice = hokuto.match(/<aside[^>]*aria-label="北都銀行の合併のお知らせ">[\s\S]*?<\/aside>/)[0];
+  assert.ok(hokuto.indexOf(notice) < hokuto.indexOf('id="q"'));
+  assert.match(notice, /2027年1月1日から.*フィデア銀行.*0121/);
+  assert.match(notice, /2027年4月2日の指定日分まで/);
+  // 北都銀行のサイトは合併後に閉鎖予定なので、新銀行のサイトにも必ずリンクする。
+  assert.match(notice, /https:\/\/www\.bk\.fidea\.co\.jp\//);
+  // 辞書が合併前の版のあいだ、補完すると0121の銀行名が「荘内」になる。
+  assert.match(notice, /「空欄で出力する」/);
+  // 旧コードを使うよう案内する定型文を残さない。
+  assert.doesNotMatch(hokuto, /この <strong>金融機関コード 0120<\/strong>/);
+  assert.doesNotMatch(page('0121'), /合併のお知らせ/);
+});
+
 test('archived JA page survives a dictionary removal; only Niigata incomplete version has notice', () => {
   const generator=fs.readFileSync(path.join(__dirname, '../tools/build-bank-pages.js'),'utf8');
   for (const oldBankInDictionary of [false,true]) for (const allNiigataPresent of [false,true]) {

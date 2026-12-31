@@ -84,6 +84,18 @@ const mergerNotice2356 = `<div class="callout">
     <p><a href="https://lfb.mof.go.jp/kantou/kinyuu/kinyu/pagekt_cnt_20261120001.html">関東財務局の合併認可</a> ／ <a href="https://www.niigata-kenshin.co.jp/uploads/20261124_gappei.pdf">新潟縣信用組合のお知らせ（PDF）</a> ／ <a href="/updates.html">全銀ポンの再照合・既存ファイルの注意事項</a></p>
   </div>`;
 
+// 合併日の前後どちらで読んでも正しいように、日付で書く。支店一覧の版は辞書の版に合わせて変わる。
+const mergerNotice0120 = `<aside class="callout" aria-label="北都銀行の合併のお知らせ">
+    <p><strong>2027年1月1日から、北都銀行は「フィデア銀行」（金融機関コード0121）です。</strong></p>
+    <p>荘内銀行との合併で、金融機関コードが0120から0121に変わります。支店名・支店コード・口座番号は変わりません。</p>
+    <ul>
+      <li><strong>新しい銀行名とコード（0121）での振込:</strong> 2027年1月1日以降です。それより前に予約する場合は、振込元の銀行の案内をご確認ください。</li>
+      <li><strong>旧銀行名での振込:</strong> 2027年4月2日の指定日分までは、新しい銀行名に読み替えて入金されます。</li>
+    </ul>
+    <p><strong>全銀ポンで変換する場合:</strong> 一覧は合併前の${version}版です。支払リストには0121と下の表の支店コードを番号で入れ、「出力オプション」の「銀行名・支店名」は「空欄で出力する」を選んでください。補完を選ぶと、合併前の銀行名が入ります。「支店一覧にありません」と注意が出ますが、出力はできます。</p>
+    <p><a href="https://www.bk.fidea.co.jp/">フィデア銀行の公式サイト（2027年1月1日から）</a> ／ <a href="https://www.hokutobank.co.jp/merger/important/">北都銀行の合併案内（合併後に閉鎖予定）</a></p>
+  </aside>`;
+
 const officialNiigataBranches = {
   '051': '内野', '052': '大野', '053': '赤塚', '054': '寺尾中央', '055': '酒屋',
 };
@@ -150,7 +162,7 @@ for (const code of Object.keys(banks).sort()) {
   const body = `<article class="article">
   <h1>${esc(dn)}の銀行コード・支店コード一覧${isLegacy2356 ? "（合併前）" : ""}</h1>
   <p class="updated">金融機関コード <strong class="mono">${code}</strong>${dn !== fn ? ` ／ 正式名: ${esc(fn)}` : ''} ／ カナ: ${esc(kana)} ／ ${list.length} 支店 ／ ${version} 版の全銀協公開データに基づく</p>
-  ${isLegacy2356 ? mergerNotice2356 : `<div class="callout">振込データ（全銀フォーマット）では、この <strong>金融機関コード ${code}</strong> と下の <strong>3桁の支店コード</strong> を使います。振込先から受け取った最新の情報と照らし合わせてください。</div>`}${["3210","3219","3220","3224"].includes(code) ? `<aside class="callout" aria-label="2027年2月の農協合併のお知らせ"><strong>2027年2月1日から：</strong> あさひかわ・東神楽・東旭川・比布町の4農協は、あさひかわ広域農業協同組合（3210）になります。東神楽・東旭川・比布町では店舗コードも変わります。金融機関コードだけを置き換えず、振込先と <a href="https://ja-higashiasahikawa.or.jp/wp/wp-content/uploads/2026/12/4e1d6cf41d381880684c8722cb11c670-1.pdf#page=2">JA公式の新旧店舗表（PDF・2ページ）</a>で確認してください。${code === "3219" ? " 旧旭川支店（3219／002）の合併後の店舗は南2条通支所（3210／031）です。3210／002は北部支所です。" : ""}</aside>` : ""}
+  ${isLegacy2356 ? mergerNotice2356 : code === '0120' ? mergerNotice0120 : `<div class="callout">振込データ（全銀フォーマット）では、この <strong>金融機関コード ${code}</strong> と下の <strong>3桁の支店コード</strong> を使います。振込先から受け取った最新の情報と照らし合わせてください。</div>`}${["3210","3219","3220","3224"].includes(code) ? `<aside class="callout" aria-label="2027年2月の農協合併のお知らせ"><strong>2027年2月1日から：</strong> あさひかわ・東神楽・東旭川・比布町の4農協は、あさひかわ広域農業協同組合（3210）になります。東神楽・東旭川・比布町では店舗コードも変わります。金融機関コードだけを置き換えず、振込先と <a href="https://ja-higashiasahikawa.or.jp/wp/wp-content/uploads/2026/12/4e1d6cf41d381880684c8722cb11c670-1.pdf#page=2">JA公式の新旧店舗表（PDF・2ページ）</a>で確認してください。${code === "3219" ? " 旧旭川支店（3219／002）の合併後の店舗は南2条通支所（3210／031）です。3210／002は北部支所です。" : ""}</aside>` : ""}
   ${niigataNotice}${niigataNotice ? '\n  ' : ''}${list.length ? `<p><label for="q"><strong>支店名・カナ・支店コードで絞り込む</strong></label><br>
     <input id="q" type="search" aria-controls="t" aria-describedby="search-help" placeholder="${list.length ? `例: ${esc(branches[list[0]][0])}、${esc(list[0])}` : '支店名・3桁の支店コード'}" style="width:100%;max-width:420px;font-size:16px"></p>
   <p id="search-help" class="hint">支店名の一部・ひらがな・カナ・3桁の支店コードで検索できます。全角・半角のどちらでも入力できます。</p>
