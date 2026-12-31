@@ -124,7 +124,7 @@ test('generated search placeholder escapes both branch name and branch code', ()
   assert.equal(placeholder, '例: &lt;img src=x onerror=alert(1)&gt;、001&quot; onfocus=&quot;alert(1)');
 });
 
-test('Hokuto page explains the 2027-01-01 code change before the search box; Shonai page is unchanged', () => {
+test('Hokuto page explains the 2027-01-01 code change before the search box', () => {
   const page = code => fs.readFileSync(path.join(__dirname, '../banks', code + '.html'), 'utf8').match(/<article[\s\S]*?<\/article>/)[0];
   const hokuto = page('0120');
   const notice = hokuto.match(/<aside[^>]*aria-label="北都銀行の合併のお知らせ">[\s\S]*?<\/aside>/)[0];
@@ -133,11 +133,23 @@ test('Hokuto page explains the 2027-01-01 code change before the search box; Sho
   assert.match(notice, /2027年4月2日の指定日分まで/);
   // 北都銀行のサイトは合併後に閉鎖予定なので、新銀行のサイトにも必ずリンクする。
   assert.match(notice, /https:\/\/www\.bk\.fidea\.co\.jp\//);
-  // 辞書が合併前の版のあいだ、補完すると0121の銀行名が「荘内」になる。
-  assert.match(notice, /「空欄で出力する」/);
+  // 変換ツールは 0121 と北都の支店をそのまま照合できる（test/dict.test.js のフィデアのテスト）。古い回避策を案内しない。
+  assert.doesNotMatch(notice, /空欄で出力する|支店一覧にありません/);
   // 旧コードを使うよう案内する定型文を残さない。
   assert.doesNotMatch(hokuto, /この <strong>金融機関コード 0120<\/strong>/);
-  assert.doesNotMatch(page('0121'), /合併のお知らせ/);
+  assert.doesNotMatch(page('0121'), /北都銀行の合併のお知らせ/);
+});
+
+test('Shonai page says only the bank name changes, links the Hokuto branches, and both are found by the new name', () => {
+  const shonai = fs.readFileSync(path.join(__dirname, '../banks/0121.html'), 'utf8').match(/<article[\s\S]*?<\/article>/)[0];
+  const notice = shonai.match(/<aside[^>]*aria-label="荘内銀行の銀行名変更のお知らせ">[\s\S]*?<\/aside>/)[0];
+  assert.ok(shonai.indexOf(notice) < shonai.indexOf('id="q"'));
+  assert.match(notice, /2027年1月1日から.*フィデア銀行.*0121のまま変わりません/);
+  assert.match(notice, /2027年4月2日の指定日分まで/);
+  assert.match(notice, /href="\/banks\/0120\.html"/);
+  assert.match(shonai, /この <strong>金融機関コード 0121<\/strong>/);
+  const index = fs.readFileSync(path.join(__dirname, '../banks/index.html'), 'utf8');
+  assert.deepEqual([...index.matchAll(/<li data-s="(\d{4}) [^"]*フィデア銀行[^"]*"/g)].map(m => m[1]), ['0120', '0121']);
 });
 
 test('archived JA page survives a dictionary removal; only Niigata incomplete version has notice', () => {

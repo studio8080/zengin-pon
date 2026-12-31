@@ -277,5 +277,118 @@ const resolve = async (row) => { const r = { _info: [], _warn: [], ...row }; awa
     assert.equal(ordinary.branchCode,'028'); assert.doesNotMatch(ordinary._warn.join(), /公式店舗一覧/);
   });
 
+  // ---- 北都（0120）＋荘内（0121）→ フィデア（0121）。根拠と方針は docs/merger-fidea.md ----
+  const HOKUTO = JSON.parse(fs.readFileSync(path.join(DATA, 'branches', '0120.json'), 'utf8'));
+  const SHONAI = JSON.parse(fs.readFileSync(path.join(DATA, 'branches', '0121.json'), 'utf8'));
+  const at = async (date, row) => { const r = { bankCode: '', branchCode: '', _info: [], _warn: [], ...row }; await D.resolveRows([r], { date }); return r; };
+  const BEFORE = '2026-12-30', AFTER = '2027-01-04', LAST = '2027-04-02', PAST = '2027-04-05';
+  const pendingFidea = !!D.bank('0120');   // 辞書が合併後の版になったら、合併前の版だけのテストは役目を終える
+
+  if (pendingFidea) await t('フィデア: 両行の支店コード・支店名は重ならない（合わせて照合してよい前提）', async () => {
+    const names = new Set(Object.values(SHONAI).map(([n]) => D.normName(n)));
+    for (const [code, [name]] of Object.entries(HOKUTO)) { assert.ok(!SHONAI[code], code); assert.ok(!names.has(D.normName(name)), name); }
+  });
+
+  if (pendingFidea) await t('フィデア: 合併後は両行の全支店を、銀行名・支店名だけ／0121と支店コードのどちらでも注意なしで照合する', async () => {
+    for (const q of ['フィデア銀行', 'フィデア', 'ﾌｨﾃﾞｱ', 'ふぃであ銀行', 'FIDEA BANK', 'The FIDEA Bank, Ltd.']) assert.equal((await at(AFTER, { _rawBankName: q })).bankCode, '0121', q);
+    for (const [code, [name]] of [...Object.entries(HOKUTO), ...Object.entries(SHONAI)]) {
+      const byName = await at(AFTER, { _rawBankName: 'フィデア銀行', _rawBranchName: /(出張所|営業部)$/.test(name) ? name : name + '支店' });
+      assert.equal(byName.bankCode + byName.branchCode, '0121' + code, name);
+      assert.doesNotMatch(byName._warn.join(), /見つかりません|もしかして|候補|ありません/, name);
+      const byCode = await at(AFTER, { bankCode: '0121', branchCode: code, _rawBankName: 'フィデア銀行', _rawBranchName: name });
+      assert.equal(byCode.branchCode, code); assert.doesNotMatch(byCode._warn.join(), /どちらが正しいか|ありません/, name);
+    }
+    assert.deepEqual(D.bank('0121', AFTER), ['フィデア', 'フイデア']);
+    assert.deepEqual(D.bank('0121', BEFORE), D.bank('0121'));
+  });
+
+  if (pendingFidea) await t('フィデア: 0121に北都の支店名を書いても、荘内の似た名前の支店を候補に出さない', async () => {
+    // 変更前は「秋田北」→ 酒田北・秋田、「秋田東」→ 酒田東・秋田 などを候補に出していた
+    for (const name of ['秋田南', '秋田東', '秋田北', '秋田西', '秋田本店営業部', '米内沢']) {
+      const r = await at(AFTER, { bankCode: '0121', _rawBranchName: name });
+      assert.equal(HOKUTO[r.branchCode][0], name); assert.deepEqual(r._warn, []);
+    }
+  });
+
+  if (pendingFidea) await t('フィデア: 銀行名が荘内・北都の行は、その銀行の支店だけで照合する', async () => {
+    // 荘内の「酒田」は荘内の支店だけを候補にし、北都の旧「酒田」（いまの酒田本町）を補わない
+    for (const date of [BEFORE, AFTER]) {
+      const s = await at(date, { _rawBankName: '荘内銀行', _rawBranchName: '酒田' });
+      assert.equal(s.branchCode, ''); assert.match(s._warn.join(), /候補が複数/); assert.doesNotMatch(s._warn.join(), /091/);
+    }
+    // 銀行コードだけ0121に直し、銀行名が北都のままの行。北都の旧支店名・旧支店コードとして読む
+    for (const [name, code] of [['東京', '093'], ['仙台', '092'], ['酒田', '091']]) {
+      const r = await at(AFTER, { bankCode: '0121', _rawBankName: '北都銀行', _rawBranchName: name });
+      assert.equal(r.branchCode, code, name); assert.match(r._warn.join(), /新しい支店名で問題ないか/);
+    }
+    const moved = await at(AFTER, { bankCode: '0121', branchCode: '121', _rawBankName: '北都銀行' });
+    assert.equal(moved.branchCode, '254'); assert.match(moved._warn.join(), /番号が変わっています/);
+    const wrong = await at(AFTER, { bankCode: '0121', branchCode: '061', _rawBankName: '荘内銀行' });
+    assert.equal(wrong.branchCode, '061'); assert.match(wrong._warn.join(), /荘内の支店一覧にありません/);
+  });
+
+  await t('フィデア: 北都の旧支店名・旧支店コードが荘内の支店と重なるときは確認を求める', async () => {
+    for (const [name, picked, hokuto] of [['東京', '193', '093'], ['仙台', '191', '092']]) {
+      const r = await at(AFTER, { _rawBankName: 'フィデア銀行', _rawBranchName: name });
+      assert.equal(r.branchCode, picked); assert.match(r._warn.join(), new RegExp(`北都銀行の旧「${name}」支店は、いまは ${hokuto}`));
+    }
+    const code = await at(AFTER, { bankCode: '0121', branchCode: '121' });
+    assert.equal(code.branchCode, '121'); assert.match(code._warn.join(), /旧「山王」支店は、いまは 254/);
+    // 支店名が合っていれば、番号の重なりは問題にしない
+    assert.deepEqual((await at(AFTER, { bankCode: '0121', branchCode: '121', _rawBranchName: '温海' }))._warn, []);
+    // どちらの銀行か決められない旧支店名は補わない
+    for (const name of ['本店', '酒田']) {
+      const r = await at(AFTER, { _rawBankName: 'フィデア銀行', _rawBranchName: name });
+      assert.equal(r.branchCode, '', name); assert.match(r._warn.join(), /候補が複数/);
+    }
+  });
+
+  if (pendingFidea) await t('フィデア: 指定日が合併前なら新しい名前・コードに、合併後なら旧コードに注意を出し、コードは変えない', async () => {
+    const early = await at(BEFORE, { bankCode: '0121', branchCode: '061' });
+    assert.equal(early.bankCode + early.branchCode, '0121061'); assert.match(early._warn.join(), /合併前は北都銀行（0120）の支店.*2027年1月1日以降/);
+    assert.match((await at(BEFORE, { _rawBankName: 'フィデア銀行', _rawBranchName: '鶴岡南' }))._warn.join(), /フィデア銀行の名前での振込は2027年1月1日以降/);
+    assert.deepEqual((await at(BEFORE, { bankCode: '0121', branchCode: '121' }))._warn, []);
+    for (const row of [{ bankCode: '0120', branchCode: '061' }, { _rawBankName: '北都銀行', _rawBranchName: '横手' }]) {
+      assert.deepEqual((await at('2026-12-31', row))._warn, []);
+      for (const date of ['2027-01-01', AFTER, LAST, PAST]) {
+        const r = await at(date, row);
+        assert.equal(r.bankCode + r.branchCode, '0120061');
+        assert.equal(r._warn.length, 1); assert.match(r._warn[0], /フィデア銀行（0121）.*支店名・支店番号・口座番号は変わりません.*コードは自動変更しません/);
+        assert.match(r._warn[0], date === PAST ? /銀行コードを 0121 に直してください/ : /2027年4月2日の指定日分まで読み替えて入金/);
+      }
+    }
+    assert.match((await at(AFTER, { bankCode: '0120', branchCode: '061', _rawBankName: 'フィデア銀行' }))._warn.join(), /どちらが正しいか/);
+    assert.match((await at(AFTER, { bankCode: '0121', branchCode: '130', _rawBankName: 'みずほ銀行' }))._warn.join(), /0001 みずほ/);
+  });
+
+  await t('フィデア: 北都の支店一覧を読めないときは、荘内の一覧だけで候補を出さない', async () => {
+    const sandbox = { module: { exports: {} } };
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'dict.js'), 'utf8'), sandbox);
+    const dict = sandbox.module.exports;
+    dict.setLoader(async (p) => { if (p === 'branches/0120.json') throw new Error('offline'); return JSON.parse(fs.readFileSync(path.join(DATA, p), 'utf8')); });
+    const r = { bankCode: '0121', branchCode: '', _rawBranchName: '秋田北', _info: [], _warn: [] };
+    await dict.resolveRows([r], { date: AFTER });
+    if (pendingFidea) { assert.equal(r.branchCode, ''); assert.deepEqual([...r._warn], []); }
+  });
+
+  await t('フィデア: 辞書が合併後の版になっても、旧銀行名・旧コード・旧支店名の案内が続く', async () => {
+    const sandbox = { module: { exports: {} } };
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'dict.js'), 'utf8'), sandbox);
+    const dict = sandbox.module.exports;
+    dict.setLoader(async (p) => {
+      if (p === 'branches/0121.json') return { ...HOKUTO, ...SHONAI };
+      const data = JSON.parse(fs.readFileSync(path.join(DATA, p), 'utf8'));
+      if (p === 'banks.json') { delete data.banks['0120']; data.banks['0121'] = ['フィデア', 'フイデア']; }
+      return data;
+    });
+    const run = async (row) => { const r = { bankCode: '', branchCode: '', _info: [], _warn: [], ...row }; await dict.resolveRows([r], { date: AFTER }); return r; };
+    const plain = await run({ _rawBankName: 'フィデア銀行', _rawBranchName: '横手' });
+    assert.equal(plain.bankCode + plain.branchCode, '0121061'); assert.equal(plain._warn.length, 0);
+    const oldName = await run({ _rawBankName: '北都銀行', _rawBranchName: '横手' });
+    assert.equal(oldName.bankCode + oldName.branchCode, '0121061'); assert.match(oldName._info.join(), /北都銀行からフィデア銀行へ/);
+    assert.match((await run({ bankCode: '0120', branchCode: '061' }))._warn.join(), /新コード 0121.*支店名・支店番号・口座番号は変わりません/);
+    assert.match((await run({ _rawBankName: '北都銀行', _rawBranchName: '東京' }))._warn.join(), /旧「東京」支店は、いまは 093/);
+  });
+
   console.log(`\n${passed} tests passed`);
 })().catch((e) => { console.error(e); process.exit(1); });
