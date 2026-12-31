@@ -211,3 +211,12 @@ test('every bank page links to existing pages of the same kind, and every bank p
   assert.equal(anchors.size, 5);
   for (const a of anchors) assert.ok(index.includes(`<h2 id="${decodeURIComponent(a)}">`), a);
 });
+
+test('Yucho pages carry the official January 2027 transfer suspension notice, and only those pages do', () => {
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  for (const f of ['banks/9900.html', 'free-tools/yucho.html']) {
+    assert.match(read(f), /2027年1月8日（金）15時から1月12日（火）8時30分まで/, f);
+    assert.match(read(f), /jp-bank\.japanpost\.jp\/news\/2026\/news_id002518\.html/, f);
+  }
+  assert.doesNotMatch(read('banks/0001.html'), /news_id002518/);
+});
