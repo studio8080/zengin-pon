@@ -663,3 +663,6 @@ a.koko-brand:focus-visible{outline:3px solid #1160ac;outline-offset:2px}
 .demo-video video { display: block; width: 100%; height: auto; border-radius: 20px; background: #ccf2d9; box-shadow: 0 10px 30px #1d2b441f; }
 .demo-video figcaption { margin-top: 10px; text-align: center; font-size: .8125rem; color: #5b6b82; }
 html { scroll-padding-top: 80px; }
+/* 銀行ページ: 同じ種別の金融機関へのリンク */
+.near-banks ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.near-banks a { display: inline-block; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }

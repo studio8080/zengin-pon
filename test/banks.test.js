@@ -189,3 +189,25 @@ test('archived JA page survives a dictionary removal; only Niigata incomplete ve
     }
   }
 });
+
+test('every bank page links to existing pages of the same kind, and every bank page is linked from others', () => {
+  const dir = path.join(__dirname, '../banks');
+  const codes = Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '../data/banks.json'), 'utf8')).banks).filter(c => c !== '5153');
+  const kind = c => c < '1000' || c === '9900' ? 0 : c < '2000' ? 1 : c < '2951' ? 2 : c < '3000' ? 3 : 4;
+  const inbound = new Map(codes.map(c => [c, 0]));
+  for (const code of codes) {
+    const nav = fs.readFileSync(path.join(dir, code + '.html'), 'utf8').match(/<nav class="near-banks"[\s\S]*?<\/nav>/)[0];
+    const links = [...nav.matchAll(/href="\/banks\/(\d{4})\.html"/g)].map(m => m[1]);
+    assert.equal(links.length, 6, code); assert.equal(new Set(links).size, 6, code);
+    for (const to of links) {
+      assert.ok(to !== code && kind(to) === kind(code) && inbound.has(to), `${code} -> ${to}`);
+      inbound.set(to, inbound.get(to) + 1);
+    }
+  }
+  for (const [code, n] of inbound) assert.equal(n, 6, code);
+  // 「一覧」のリンク先の見出しが一覧ページにあること
+  const index = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  const anchors = new Set(codes.map(c => fs.readFileSync(path.join(dir, c + '.html'), 'utf8').match(/href="\/banks\/#([^"]+)"/)[1]));
+  assert.equal(anchors.size, 5);
+  for (const a of anchors) assert.ok(index.includes(`<h2 id="${decodeURIComponent(a)}">`), a);
+});
