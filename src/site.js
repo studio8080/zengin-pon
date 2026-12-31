@@ -27,7 +27,7 @@
       toggle.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && nav.classList.contains('open')) { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
+      if (e.key === 'Escape' && nav.classList.contains('open')) { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-label', 'メニューを開く'); toggle.focus(); }
     });
   }
 
@@ -52,4 +52,20 @@
       });
     }
   }
+})();
+
+(function () {
+  function focusToolEntry() {
+    if (window.location.hash !== '#tool') return;
+    var heading = document.getElementById('tool-entry-title');
+    if (!heading || !heading.getClientRects().length) return;
+    window.requestAnimationFrame(function () {
+      if (window.location.hash !== '#tool' || !heading.getClientRects().length) return;
+      heading.focus({ preventScroll: true });
+      var rect = heading.getBoundingClientRect();
+      if (rect.top < 90 || rect.bottom > window.innerHeight) heading.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+  }
+  window.addEventListener('pageshow', function (e) { if (!e.persisted) focusToolEntry(); });
+  window.addEventListener('hashchange', focusToolEntry);
 })();

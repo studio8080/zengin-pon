@@ -1,0 +1,13 @@
+.calendar-page{max-width:760px}
+.calendar-form{display:grid;gap:.8rem;margin:1.25rem 0 2rem}
+.calendar-form fieldset{min-width:0;margin:0;padding:.85rem;border:1px solid #b6c5be;border-radius:.6rem}
+.calendar-form legend,.calendar-form label{font-weight:700}
+.calendar-form input:not([type=checkbox]),.calendar-form select{box-sizing:border-box;min-width:0;width:100%;min-height:44px;padding:.45rem .55rem;border:1px solid #899e93;border-radius:.35rem;font:inherit;color:#143528;background:#fff}
+.calendar-form > input{max-width:20rem}
+.calendar-form .calendar-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.calendar-split label{display:block;margin-bottom:.25rem}
+.calendar-check{display:inline-flex;gap:.5rem;align-items:center;margin-bottom:.7rem}
+.calendar-form #arrivalHint,.calendar-status{margin:0}
+.calendar-status{color:#8a2924}
+.calendar-form button:disabled{opacity:.65;cursor:not-allowed}
+@media(max-width:420px){.calendar-form .calendar-split{grid-template-columns:minmax(0,1fr)}}

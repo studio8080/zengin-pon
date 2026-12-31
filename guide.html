@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- site:head -->
 <link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#14305c">
@@ -40,7 +40,7 @@
 <a class="skip-link" href="#main">本文へ移動</a>
 <header class="site-head">
   <div class="wrap in">
-    <a class="brand" href="/"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="4" y="6" width="32" height="28" rx="6" fill="#14305c"/><path d="M11 15h18M11 20h18M11 25h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="29" cy="27" r="6" fill="#ff7a1a"/><path d="M26.5 27l1.8 1.8L32 25.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><span><b>全銀ポン</b><small>全銀フォーマット変換ツール</small></span></a>
+    <a class="brand" href="/"><img class="logo" src="/assets/logo-96.png" width="38" height="38" alt=""><span><b>全銀ポン</b><small>全銀フォーマット変換ツール</small></span></a>
     <button class="nav-toggle" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="site-nav">☰</button>
     <nav class="nav" id="site-nav" aria-label="サイト内メニュー">
       <a href="/guide.html" class="is-current" aria-current="page">使い方</a>
@@ -103,6 +103,10 @@
   <h3>5. ネットバンキングに取り込む</h3>
   <p>ネットバンキングの「振込データ取込」「ファイル受付」「一括振込（ファイルアップロード）」などのメニューからダウンロードしたファイルを選び、画面に表示される件数・合計金額・振込先を確認して承認します。</p>
 
+  <div class="callout">
+    <p><a href="/free-tools/transfer-calendar.html">振込手続きの期限をカレンダーに登録する</a>。相手先への入金予定日と手続き期限を分けて入力し、選んだ通知を含むカレンダーファイル（.ics）を作れます。登録後はお使いのカレンダーで通知を確認してください。振込や銀行での承認は行いません。</p>
+  </div>
+
   <h2 id="banks">銀行別の取込方法と注意点</h2>
   <p>メニュー名と細かい指定は銀行によって異なります。下の表は代表的な例で、最新の情報は各行の案内を優先してください。「区切り」と「拡張子」はツールの出力オプションで変えられます。</p>
   <table>
@@ -151,7 +155,7 @@
     <div>
       <h2 class="foot-h">全銀ポン</h2>
       <p>給与振込・総合振込の Excel／CSV／PDF を、ネットバンキングに取り込める全銀フォーマットへ。データはブラウザの中だけで処理します。</p>
-      <p class="made-by">企画・開発・運営：<a href="https://kokokikaku.com/" rel="noopener">ここ企画</a>（<a href="/about.html">運営者情報</a>）</p>
+      <p class="made-by site-operator"><span>企画・開発・運営</span><a class="koko-brand" href="https://kokokikaku.com/" target="_blank" rel="noopener"><img src="/assets/brand/koko-mascot.webp" alt="" width="40" height="40"><img src="/assets/brand/koko-wordmark.webp" alt="ここ企画" width="81" height="33"></a><a href="/about.html">運営者情報</a></p>
       <p class="made-by">ここ企画のほかの道具：<a href="https://misefits.kokokikaku.com/" rel="noopener">MiseFits（店舗レイアウト）</a>・<a href="https://menufits.kokokikaku.com/" rel="noopener">MenuFits（メニュー表）</a></p>
     </div>
     <div>

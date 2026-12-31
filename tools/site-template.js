@@ -31,7 +31,7 @@ const NAV = [
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const LOGO = '<svg class="logo" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="4" y="6" width="32" height="28" rx="6" fill="#14305c"/><path d="M11 15h18M11 20h18M11 25h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="29" cy="27" r="6" fill="#ff7a1a"/><path d="M26.5 27l1.8 1.8L32 25.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
+const LOGO = '<img class="logo" src="/assets/logo-96.png" width="38" height="38" alt="">';
 
 /** @param {string} current ルート相対のパス（例: '/guide.html'）。現在地の強調に使う */
 function header(current) {
@@ -74,8 +74,7 @@ function footer(opts = {}) {
     <div>
       <h2 class="foot-h">${SITE_NAME}</h2>
       <p>給与振込・総合振込の Excel／CSV／PDF を、ネットバンキングに取り込める全銀フォーマットへ。データはブラウザの中だけで処理します。</p>
-      ${opts.path === '/' ? `<p class="made-by site-operator"><span>企画・開発・運営</span><a class="koko-brand" href="${ORG.url}" target="_blank" rel="noopener"><img src="/assets/brand/koko-mascot.webp" alt="" width="40" height="40"><img src="/assets/brand/koko-wordmark.webp" alt="ここ企画" width="81" height="33"></a><a href="/about.html">運営者情報</a></p>` :
-        `<p class="made-by">企画・開発・運営：<a href="${ORG.url}" rel="noopener">${ORG.name}</a>（<a href="/about.html">運営者情報</a>）</p>`}
+      <p class="made-by site-operator"><span>企画・開発・運営</span><a class="koko-brand" href="${ORG.url}" target="_blank" rel="noopener"><img src="/assets/brand/koko-mascot.webp" alt="" width="40" height="40"><img src="/assets/brand/koko-wordmark.webp" alt="${ORG.name}" width="81" height="33"></a><a href="/about.html">運営者情報</a></p>
       <p class="made-by">${ORG.name}のほかの道具：<a href="https://misefits.kokokikaku.com/" rel="noopener">MiseFits（店舗レイアウト）</a>・<a href="https://menufits.kokokikaku.com/" rel="noopener">MenuFits（メニュー表）</a></p>
     </div>
     <div>
@@ -112,17 +111,17 @@ function footer(opts = {}) {
  * <head> の共通部（アイコン・OGP・Twitterカード・参照元ポリシー）。
  * title と description と canonical は各ページに手書きで残す（ページごとに考えて書くものなので）。
  */
-function headCommon({ title, description, path, type, noindex }) {
+function headCommon({ title, description, path, type, noindex, noAnalytics }) {
   const url = SITE + path;
   const lines = [
     '<link rel="icon" href="/favicon.ico" sizes="32x32">',
-    '<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">',
+    '<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">',
     '<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">',
     '<link rel="manifest" href="/site.webmanifest">',
     '<meta name="theme-color" content="#14305c">',
     '<meta name="referrer" content="strict-origin-when-cross-origin">',
     '<meta name="format-detection" content="telephone=no">',
-    '<script defer src="/analytics.js"></script>',
+    ...(!noAnalytics ? ['<script defer src="/analytics.js"></script>'] : []),
   ];
   if (!noindex) {
     lines.push(

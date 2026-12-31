@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- site:head -->
 <link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#14305c">
@@ -46,7 +46,7 @@
 <a class="skip-link" href="#main">本文へ移動</a>
 <header class="site-head">
   <div class="wrap in">
-    <a class="brand" href="/"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="4" y="6" width="32" height="28" rx="6" fill="#14305c"/><path d="M11 15h18M11 20h18M11 25h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="29" cy="27" r="6" fill="#ff7a1a"/><path d="M26.5 27l1.8 1.8L32 25.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><span><b>全銀ポン</b><small>全銀フォーマット変換ツール</small></span></a>
+    <a class="brand" href="/"><img class="logo" src="/assets/logo-96.png" width="38" height="38" alt=""><span><b>全銀ポン</b><small>全銀フォーマット変換ツール</small></span></a>
     <button class="nav-toggle" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="site-nav">☰</button>
     <nav class="nav" id="site-nav" aria-label="サイト内メニュー">
       <a href="/guide.html">使い方</a>
@@ -64,6 +64,7 @@
 <!-- /site:header -->
 <article class="article">
   <h1>ゆうちょ銀行の記号・番号を、振込用の店番・口座番号に変換</h1>
+  <div class="callout"><p><strong>2027年1月8日（金）15時から1月12日（火）8時30分まで、ゆうちょ銀行の口座から他の金融機関への振込が休止になり、他の金融機関からの送金もすぐには入金されません。</strong></p><p>他の金融機関からゆうちょ口座への送金は、この間に手続きすると入金が1月12日（火）8時30分以降になり、手続きのときに受取人名も表示されません。急ぐ支払いは、この期間を避けて手続きしてください。給与振込・総合振込の扱いはこの案内に書かれていないため、振込元の銀行にご確認ください。<a href="https://www.jp-bank.japanpost.jp/news/2026/news_id002518.html">ゆうちょ銀行の公式案内</a></p></div>
   <p class="updated">無料・登録不要 ／ 入力した番号はこのページの外に送信されません</p>
 
   <div class="callout ok answer">
@@ -73,8 +74,8 @@
   <section class="minitool" aria-labelledby="yt">
     <h2 id="yt" class="minitool-h">変換する</h2>
     <div class="grid">
-      <label for="kigo">記号（5桁）<input id="kigo" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="例: 12340" aria-describedby="kigoHelp"></label>
-      <label for="bango">番号（最大8桁）<input id="bango" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="例: 12345671" aria-describedby="bangoHelp"></label>
+      <label for="kigo">記号（5桁）<input id="kigo" inputmode="numeric" autocomplete="off" placeholder="例: 12340" aria-describedby="kigoHelp"></label>
+      <label for="bango">番号（最大8桁）<input id="bango" inputmode="numeric" autocomplete="off" placeholder="例: 12345671" aria-describedby="bangoHelp"></label>
     </div>
     <p class="hint" id="kigoHelp">通帳の見開きや、キャッシュカードに書いてあります。記号と番号のあいだに1桁の数字（「-1-」など）がある場合、その数字は入れないでください。</p>
     <p class="hint" id="bangoHelp">全角の数字やハイフンが混ざっていても、そのまま貼り付けて大丈夫です。</p>
@@ -131,7 +132,7 @@
     <div>
       <h2 class="foot-h">全銀ポン</h2>
       <p>給与振込・総合振込の Excel／CSV／PDF を、ネットバンキングに取り込める全銀フォーマットへ。データはブラウザの中だけで処理します。</p>
-      <p class="made-by">企画・開発・運営：<a href="https://kokokikaku.com/" rel="noopener">ここ企画</a>（<a href="/about.html">運営者情報</a>）</p>
+      <p class="made-by site-operator"><span>企画・開発・運営</span><a class="koko-brand" href="https://kokokikaku.com/" target="_blank" rel="noopener"><img src="/assets/brand/koko-mascot.webp" alt="" width="40" height="40"><img src="/assets/brand/koko-wordmark.webp" alt="ここ企画" width="81" height="33"></a><a href="/about.html">運営者情報</a></p>
       <p class="made-by">ここ企画のほかの道具：<a href="https://misefits.kokokikaku.com/" rel="noopener">MiseFits（店舗レイアウト）</a>・<a href="https://menufits.kokokikaku.com/" rel="noopener">MenuFits（メニュー表）</a></p>
     </div>
     <div>
@@ -165,7 +166,7 @@
 <!-- /site:footer -->
 <script src="/config.js"></script>
 <script src="/src/zengin.js?v=20261210"></script>
-<script src="/src/tool-yucho.js?v=20261210"></script>
+<script src="/src/tool-yucho.js?v=20261223-lookup"></script>
 <script src="/src/site.js"></script>
 </body>
 </html>

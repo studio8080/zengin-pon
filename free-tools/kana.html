@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- site:head -->
 <link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#14305c">
@@ -46,7 +46,7 @@
 <a class="skip-link" href="#main">本文へ移動</a>
 <header class="site-head">
   <div class="wrap in">
-    <a class="brand" href="/"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="4" y="6" width="32" height="28" rx="6" fill="#14305c"/><path d="M11 15h18M11 20h18M11 25h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="29" cy="27" r="6" fill="#ff7a1a"/><path d="M26.5 27l1.8 1.8L32 25.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><span><b>全銀ポン</b><small>全銀フォーマット変換ツール</small></span></a>
+    <a class="brand" href="/"><img class="logo" src="/assets/logo-96.png" width="38" height="38" alt=""><span><b>全銀ポン</b><small>全銀フォーマット変換ツール</small></span></a>
     <button class="nav-toggle" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="site-nav">☰</button>
     <nav class="nav" id="site-nav" aria-label="サイト内メニュー">
       <a href="/guide.html">使い方</a>
@@ -64,6 +64,7 @@
 <!-- /site:header -->
 <article class="article">
   <h1>口座名義を、振込用の半角カナに変換</h1>
+  <p><a href="#abbr">法人略語の一覧へ</a></p>
   <p class="updated">無料・登録不要 ／ 入力した名義はこのページの外に送信されません</p>
 
   <div class="callout ok answer">
@@ -72,7 +73,7 @@
 
   <section class="minitool" aria-labelledby="kt">
     <h2 id="kt" class="minitool-h">変換する</h2>
-    <label for="kanaIn">名義（1行に1件。まとめて貼り付けもできます）</label>
+    <label for="kanaIn">名義（1行に1件。1回に最大200件まで）</label>
     <textarea id="kanaIn" rows="5" spellcheck="false" placeholder="例:&#10;株式会社ヤマダショウテン&#10;やまだ　たろう&#10;キャノンマーケティング・ジャパン"></textarea>
     <p class="chk"><label><input type="checkbox" id="kanaSmall" checked> 小さい「ャュョッ」を大きい文字にする（銀行の慣例。例: ｷﾔﾉﾝ）</label></p>
     <div id="kanaResult" class="result" role="status" aria-live="polite">
@@ -89,10 +90,10 @@
   </table>
   <ul>
     <li>濁点・半濁点は1文字として数えます。「ダ」は <code>ﾀ</code> と <code>ﾞ</code> の2文字です。</li>
-    <li>受取人名は<strong>30文字まで</strong>、振込依頼人名は40文字までです。超えた分は切り捨てられるので、結果に文字数を表示しています。</li>
+    <li>受取人名は<strong>30文字まで</strong>、振込依頼人名は40文字までです。このツールでは名義を切り詰めず、変換後の文字数を表示します。受取人名が30文字を超えると、超過した文字数を知らせます。振込に使う前に、登録されている名義を確認してください。</li>
   </ul>
 
-  <h2 id="abbr">法人略語の一覧</h2>
+  <h2 id="abbr" tabindex="-1">法人略語の一覧</h2>
   <p>法人の種類を表す部分は、名義のどこにあるかで書き方が変わります。</p>
   <table>
     <tr><th>位置</th><th>書き方</th><th>例</th></tr>
@@ -144,7 +145,7 @@
     <div>
       <h2 class="foot-h">全銀ポン</h2>
       <p>給与振込・総合振込の Excel／CSV／PDF を、ネットバンキングに取り込める全銀フォーマットへ。データはブラウザの中だけで処理します。</p>
-      <p class="made-by">企画・開発・運営：<a href="https://kokokikaku.com/" rel="noopener">ここ企画</a>（<a href="/about.html">運営者情報</a>）</p>
+      <p class="made-by site-operator"><span>企画・開発・運営</span><a class="koko-brand" href="https://kokokikaku.com/" target="_blank" rel="noopener"><img src="/assets/brand/koko-mascot.webp" alt="" width="40" height="40"><img src="/assets/brand/koko-wordmark.webp" alt="ここ企画" width="81" height="33"></a><a href="/about.html">運営者情報</a></p>
       <p class="made-by">ここ企画のほかの道具：<a href="https://misefits.kokokikaku.com/" rel="noopener">MiseFits（店舗レイアウト）</a>・<a href="https://menufits.kokokikaku.com/" rel="noopener">MenuFits（メニュー表）</a></p>
     </div>
     <div>
@@ -178,7 +179,7 @@
 <!-- /site:footer -->
 <script src="/config.js"></script>
 <script src="/src/zengin.js"></script>
-<script src="/src/tool-kana.js"></script>
+<script src="/src/tool-kana.js?v=20261223-limit"></script>
 <script src="/src/site.js"></script>
 </body>
 </html>
