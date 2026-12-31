@@ -402,9 +402,11 @@
     $('datePreview').className = dw ? 'preview warn' : 'preview';
     await D.load().catch(() => null);
     const bc = $('bankCode').value.replace(/\D/g, '').padStart(4, '0').slice(-4);
-    const b = D.bank(bc);
+    const date = $('date').value;
+    const b = D.bank(bc, date), merged = b && D.mergedInfo(bc);
     const bp = $('bankCodeName');
     if (!$('bankCode').value) { bp.textContent = ''; bp.className = 'preview'; }
+    else if (merged && merged.branchesKept && date >= merged.date) { bp.textContent = `${fullBankName(b[0])}（${merged.date.replace(/-/g, '/')}から${fullBankName(merged.newName)} ${merged.new}）`; bp.className = 'preview warn'; }
     else if (b) { bp.textContent = fullBankName(b[0]); bp.className = 'preview'; }
     else { bp.textContent = '金融機関一覧にないコードです'; bp.className = 'preview ng'; }
     const brp = $('branchCodeName');
@@ -465,11 +467,12 @@
     try { await D.load(); dictOk = true; } catch (_) { dictOk = false; }
     if (dictOk) {
       // 銀行・支店の照合（名前からコードを補う、コードと名前の食い違い、統廃合・改称の履歴）は dict.js にまとめてある
-      await D.resolveRows(rows);
+      const date = $('date').value;   // 合併日の前か後かで、使う銀行名と案内が変わる銀行がある
+      await D.resolveRows(rows, { date });
       const fill = $('fillNames').value === '1';
       for (const r of rows) {
         if (!fill) { r.bankName = ''; r.branchName = ''; }   // 「空欄で出力する」を選んだら表の値も使わない
-        const b = D.bank(r.bankCode);
+        const b = D.bank(r.bankCode, date);
         if (!b) continue;
         r._dictBank = b[0];
         // 辞書にある銀行は、表に書かれた名前（旧名・略称・コードなど）より辞書の正式なカナを使う
