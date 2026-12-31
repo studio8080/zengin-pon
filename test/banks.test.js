@@ -220,3 +220,40 @@ test('Yucho pages carry the official January 2027 transfer suspension notice, an
   }
   assert.doesNotMatch(read('banks/0001.html'), /news_id002518/);
 });
+
+test('long branch lists show the converter link between the search box and the table', () => {
+  const generator = fs.readFileSync(path.join(__dirname, '../tools/build-bank-pages.js'), 'utf8');
+  const branchesOf = n => Object.fromEntries(Array.from({ length: n }, (_, i) => [String(i + 1).padStart(3, '0'), ['支店' + (i + 1), 'シテン']]));
+  const data = { '0300': branchesOf(15), '0310': branchesOf(16), '0143': branchesOf(16), '2356': branchesOf(16), '5153': branchesOf(16) };
+  const output = new Map();
+  vm.runInNewContext(generator, {
+    __dirname: path.join(__dirname, '../tools'), console: { log() {} },
+    require(id) {
+      if (id === 'node:path') return path;
+      if (id === './site-template') return require('../tools/site-template');
+      if (id === 'node:fs') return { mkdirSync() {}, existsSync() { return true; }, readFileSync(f) {
+        if (f.endsWith('banks.json')) return JSON.stringify({ version: '2026-08-24', banks: Object.fromEntries(Object.keys(data).map(c => [c, ['テスト', 'テスト']])) });
+        return JSON.stringify(data[path.basename(f, '.json')]);
+      }, writeFileSync(f, s) { output.set(path.basename(f), s); } };
+      throw new Error('Unexpected dependency: ' + id);
+    }
+  });
+  const article = code => output.get(code + '.html').match(/<article[\s\S]*?<\/article>/)[0];
+  const linkPositions = html => [...html.matchAll(/href="\/#tool"/g)].map(m => m.index);
+
+  const long = article('0310'), [first, last] = linkPositions(long);
+  assert.equal(linkPositions(long).length, 2);
+  assert.ok(long.indexOf('id="search-empty"') < first && first < long.indexOf('<table id="t">'));
+  assert.ok(last > long.indexOf('</table>'));
+
+  const short = article('0300');
+  assert.equal(linkPositions(short).length, 1);
+  assert.ok(linkPositions(short)[0] > short.indexOf('</table>'));
+
+  // 振込先の確認をうながすお知らせは、変換の案内より先に読めること。
+  const noticed = article('0143');
+  assert.ok(noticed.indexOf('旧情報の読み替え') < linkPositions(noticed)[0]);
+
+  // 合併前の旧コードのページからは、変換へ案内しない。
+  for (const code of ['2356', '5153']) assert.equal(linkPositions(article(code)).length, 0, code);
+});
