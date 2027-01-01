@@ -257,3 +257,21 @@ test('long branch lists show the converter link between the search box and the t
   // 合併前の旧コードのページからは、変換へ案内しない。
   for (const code of ['2356', '5153']) assert.equal(linkPositions(article(code)).length, 0, code);
 });
+
+test('Google だけ対象から外すページの線引きが、生成されたHTMLと一致する', () => {
+  const dir = path.join(__dirname, '../banks');
+  const tag = '<meta name="googlebot" content="noindex">';
+  let skipped = 0;
+  for (const file of fs.readdirSync(dir).filter((name) => /^\d{4}\.html$/.test(name))) {
+    const html = fs.readFileSync(path.join(dir, file), 'utf8');
+    const code = file.slice(0, 4);
+    const article = html.slice(html.indexOf('<article'), html.indexOf('</article>'));
+    const keep = code < '1000' || code === '9900' || /href="https?:\/\//.test(article);
+    assert.equal(html.includes(tag), !keep, file);
+    // 全検索エンジン向けの noindex を入れると、訪問の大半を占める Bing からも消える。
+    assert.doesNotMatch(html, /<meta name="(robots|bingbot)"[^>]*noindex/, file);
+    if (!keep) skipped++;
+  }
+  assert.ok(skipped > 0);
+  assert.ok(!fs.readFileSync(path.join(dir, 'index.html'), 'utf8').includes(tag), '銀行コード検索の入口は対象に残す');
+});

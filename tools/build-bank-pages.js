@@ -45,7 +45,15 @@ function fullName(code, name) {
   return name;
 }
 
-function page({ title, description, body, canonical, jsonld, urlPath, trail }) {
+// Google にだけ登録を求めないページ。Bing など、ほかの検索エンジンの扱いは変えない（googlebot 宛ての指定なので）。
+// 2026-10-05 以降、Google ではサイト全体がほぼ検索に出なくなった。同じ型で作った支店表が約1,100ページあり、大半は一度も読まれていない。
+// 表のほかに独自の情報がないページを Google の対象から外し、変換ツール・解説・需要のある銀行のページに絞る。経緯は docs/seo-ai-audit.md。
+// 残すもの: 銀行（Google で出ていた表示の大半）と、合併などの公式情報を調べて載せたページ（本文に外部の出典リンクがある）。
+function googleSkips(code, body) {
+  return kindOf(code) !== '銀行' && !/href="https?:\/\//.test(body);
+}
+
+function page({ title, description, body, canonical, jsonld, urlPath, trail, skipGoogle }) {
   const lds = [T.breadcrumbLd(trail)].concat(jsonld ? [jsonld] : []);
   return `<!DOCTYPE html>
 <html lang="ja">
@@ -54,7 +62,7 @@ function page({ title, description, body, canonical, jsonld, urlPath, trail }) {
 ${T.headCommon({ title, description, path: urlPath })}
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${canonical}">
+<link rel="canonical" href="${canonical}">${skipGoogle ? '\n<meta name="googlebot" content="noindex">' : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -217,6 +225,7 @@ ${rows}
     description: isLegacy2356 ? '興栄信用組合（2356）の合併前の支店コード一覧。2026年11月24日以降の振込は最新の口座情報をご確認ください。' : (list.length ? `${dn}の銀行コード（金融機関コード）は${code}。${list.length}支店の支店名・カナ・3桁の支店コードを一覧で確認し、ひらがな・全角数字・半角カナでも検索できます。${version}版の全銀協公開データを掲載。` : `${dn}の銀行コード（金融機関コード）は${code}。振込データ（全銀フォーマット）作成に必要な4桁の金融機関コードを確認できます。${version}版の全銀協公開データを掲載。`),
     canonical: url,
     urlPath: `/banks/${code}.html`,
+    skipGoogle: googleSkips(code, body),
     trail: [['無料ツール', '/free-tools/'], ['銀行コード・支店コード検索', '/banks/'], [dn, `/banks/${code}.html`]],
     jsonld: { '@context': 'https://schema.org', '@type': 'Dataset', name: `${fn}の支店コード一覧`, description: isLegacy2356 ? `興栄信用組合（2356）の合併前の支店コードと支店名の一覧です。${version}版の公開データに基づきます。` : `${fn}（金融機関コード ${code}）の支店コードと支店名の一覧です。${version}版の公開データをもとに、全銀フォーマットの振込データ作成に必要な4桁の金融機関コードと3桁の支店コードを確認できます。`, license: 'https://opensource.org/licenses/MIT', creator: { '@type': 'Organization', name: 'ここ企画' } },
     body,
