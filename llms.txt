@@ -8,7 +8,7 @@
 - [全銀フォーマット変換ツール](https://zenginpon.kokokikaku.com/): 入力形式、架空の変換例、無料で出力できる件数
 - [Excelの給与・支払一覧から全銀データを作る手順](https://zenginpon.kokokikaku.com/guide.html): 必要な列、振込依頼人コード、銀行への取込方法
 - [全銀フォーマットとは](https://zenginpon.kokokikaku.com/zengin-format.html): 120バイト固定長の仕様、文字と桁数、取込エラー
-- [料金プラン](https://zenginpon.kokokikaku.com/pricing.html): 無料の上限、Proの機能、月払い・年払い・解約条件
+- [料金プラン](https://zenginpon.kokokikaku.com/pricing.html): 無料の上限、Proの機能、月払い・年払い・解約条件。銀行配布のマクロ、クラウド会計・給与ソフト、手入力との比較表
 - [セキュリティとデータの扱い](https://zenginpon.kokokikaku.com/security.html): ブラウザ内変換と保存、通信される情報
 - [法令上の位置づけ](https://zenginpon.kokokikaku.com/legal.html)
 - [よくある質問](https://zenginpon.kokokikaku.com/faq.html)
