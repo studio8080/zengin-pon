@@ -116,6 +116,7 @@ function headCommon({ title, description, path, type, noindex, noAnalytics }) {
   const lines = [
     '<link rel="icon" href="/favicon.ico" sizes="32x32">',
     '<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">',
+    '<link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192">',
     '<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">',
     '<link rel="manifest" href="/site.webmanifest">',
     '<meta name="theme-color" content="#14305c">',
@@ -125,6 +126,7 @@ function headCommon({ title, description, path, type, noindex, noAnalytics }) {
   ];
   if (!noindex) {
     lines.push(
+      '<meta name="robots" content="max-image-preview:large">',
       `<meta property="og:site_name" content="${SITE_NAME}">`,
       `<meta property="og:type" content="${type || 'article'}">`,
       `<meta property="og:locale" content="ja_JP">`,
